@@ -158,6 +158,7 @@
         <span id="topbarClock" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">--:--:--</span>
         <span id="netStatusBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">● Online</span>
         <span id="userDisplayName" class="hidden sm:inline text-sm font-medium text-slate-600 dark:text-slate-300"></span>
+        <button type="button" onclick="copyExamLink()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Salin Link Ujian">🔗</button>
         <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Tema">🌓</button>
         <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Keluar</button>
       </div>
@@ -167,7 +168,7 @@
 
       <!-- PANEL ADMIN / GURU / SUPER ADMIN -->
       <section id="panelAdmin" class="hidden space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Total Soal di Firestore</p>
             <h2 id="statTotalQuestions" class="text-3xl font-extrabold mt-1 text-royal">0</h2>
@@ -189,7 +190,7 @@
         </div>
 
         <!-- Tab Menu Admin -->
-        <div class="flex flex-wrap gap-2">
+        <div class="no-print flex flex-wrap gap-2">
           <button id="btnTabQuestions" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow">📚 Bank Soal</button>
           <button id="btnTabSettings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">⚙️ Pengaturan Ujian</button>
           <button id="btnTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">📊 Hasil &amp; Analitik</button>
@@ -203,7 +204,8 @@
               <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
               <p id="questionFilterCount" class="text-[11px] text-slate-500 dark:text-slate-400">Menampilkan 0 dari 0 soal</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="no-print flex flex-wrap items-center gap-2">
+              <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">🖨 Cetak / PDF</button>
               <button onclick="copyAllFilteredQuestions()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Semua</button>
               <button onclick="copyQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
               <button onclick="downloadQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500 text-white hover:bg-indigo-600 text-xs font-bold transition">⬇ .JSON</button>
@@ -226,7 +228,7 @@
             </div>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2">
+          <div class="no-print flex flex-col sm:flex-row gap-2">
             <div class="relative flex-1">
               <input id="searchQuestionInput" oninput="renderQuestionsList()" placeholder="🔍 Cari soal, opsi A–D, atau mata pelajaran..." class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
               <button type="button" onclick="clearInput('searchQuestionInput', renderQuestionsList)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
@@ -244,7 +246,7 @@
           <div id="subjectCountBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
 
           <!-- Bulk Action Bar (Multi-Delete Soal) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
             <div class="flex items-center gap-3">
               <label class="flex items-center gap-2 font-semibold cursor-pointer">
                 <input id="selectAllQuestionsChk" type="checkbox" onchange="toggleSelectAllQuestions(this.checked)" class="w-4 h-4 accent-royal" />
@@ -255,7 +257,7 @@
             <button id="btnDeleteSelected" onclick="deleteSelectedQuestions()" class="hidden px-3 py-1 rounded-lg bg-rose-500 text-white font-bold hover:bg-rose-600 transition">🗑 Hapus Terpilih (0)</button>
           </div>
 
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          <p class="no-print text-[11px] text-slate-500 dark:text-slate-400">
             Catatan: Untuk upload Word, gunakan file <strong>.docx</strong> (jika dari template <strong>.doc</strong>, buka di Word lalu <em>Save As → .docx</em>).
           </p>
           <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal", "Import Excel", "Import Word", atau "Import .JSON".</div>
@@ -366,7 +368,10 @@
 
           <!-- Top 3 Peringkat Terbaik -->
           <div id="topLeaderboardBox" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-3">
-            <h3 class="font-bold text-lg">🏆 Top 3 Peringkat Terbaik</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg">🏆 Top 3 Peringkat Terbaik</h3>
+              <button type="button" onclick="copyTop3Summary()" class="no-print px-3 py-1 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">📋 Salin Top 3</button>
+            </div>
             <div id="topLeaderboardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
           </div>
 
@@ -389,7 +394,7 @@
                   <span id="badgeAvgTabSwitch" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500">Rata-rata Tab: 0x</span>
                 </div>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="no-print flex flex-wrap items-center gap-2">
                 <button onclick="copyAllEmailsFromResults()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Salin Email</button>
                 <button onclick="copyResultsSummary()" class="px-3 py-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Rekap</button>
                 <button onclick="copyResultsAsJson()" class="px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
@@ -401,7 +406,7 @@
             </div>
 
             <!-- Filter & Sort Rekap Nilai -->
-            <div class="flex flex-col sm:flex-row gap-2">
+            <div class="no-print flex flex-col sm:flex-row gap-2">
               <div class="relative flex-1">
                 <input id="searchResultInput" oninput="renderResultsTable()" placeholder="🔍 Cari nama atau email peserta..." class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
                 <button type="button" onclick="clearInput('searchResultInput', renderResultsTable)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
@@ -435,7 +440,7 @@
                     <th class="py-3 pr-4">Ket.</th>
                     <th class="py-3 pr-4">Pindah Tab</th>
                     <th class="py-3 pr-4">Waktu Selesai</th>
-                    <th class="py-3">Aksi</th>
+                    <th class="py-3 no-print">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
@@ -452,7 +457,7 @@
                 <h3 class="font-bold text-lg">Analitik Butir Soal</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Persentase peserta yang menjawab benar pada setiap soal (diurutkan dari yang paling sulit).</p>
               </div>
-              <button type="button" onclick="copyItemAnalysisSummary()" class="px-3 py-1.5 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Analitik</button>
+              <button type="button" onclick="copyItemAnalysisSummary()" class="no-print px-3 py-1.5 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Analitik</button>
             </div>
             <div id="itemAnalysisList" class="space-y-2.5 text-sm text-slate-500">Belum ada data analitik butir soal.</div>
           </div>
@@ -539,6 +544,8 @@
               <p id="proctorLastUpdated" class="text-[11px] text-slate-400 mt-0.5">Update: -</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportLiveToExcel()" class="px-3 py-1.5 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">⬇ Excel Live</button>
+              <button onclick="copyAllProctorNotes()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">📝 Salin Catatan</button>
               <button onclick="copyLiveEmails()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Email Live</button>
               <button onclick="copyProctorReport()" class="px-3 py-1.5 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Laporan</button>
               <button onclick="broadcastAnnouncementFromProctor()" class="px-3 py-1.5 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">📢 Pengumuman</button>
@@ -612,7 +619,7 @@
           <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
             <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save &amp; Recovery</strong>) di perangkat Anda.</li>
             <li>Urutan soal &amp; pilihan jawaban diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
-            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> pilih jawaban, <strong>R</strong> tandai ragu-ragu, <strong>N / P</strong> atau panah <strong>← / →</strong> pindah soal.</li>
+            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> pilih jawaban, <strong>R</strong> tandai ragu-ragu, <strong>N / P</strong> atau panah <strong>← / →</strong> pindah soal, <strong>Home / End</strong> lompat awal/akhir.</li>
             <li>Jangan berpindah tab atau keluar dari halaman ujian; sistem mencatat aktivitas tersebut sebagai indikator untuk Pengawas.</li>
           </ul>
         </div>
@@ -705,7 +712,7 @@
             <button onclick="jumpToDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Lompat ke Ragu-ragu</button>
             <button onclick="clearAllDoubts()" class="w-full py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset Semua Ragu-ragu</button>
             <button onclick="finishExam()" class="w-full py-2 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">✓ Selesai &amp; Kumpulkan</button>
-            <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D opsi, R ragu, N/P atau ←/→ pindah.</p>
+            <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D, R ragu, ←/→, Home/End.</p>
           </div>
         </div>
       </section>
@@ -721,7 +728,8 @@
           <span id="prevQSubject" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-royal/15 text-royal">Umum</span>
           <h3 class="font-extrabold text-base mt-1">Preview Tampilan Peserta</h3>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="previewRandomQuestion()" class="px-2.5 py-1 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">🎲 Soal Acak</button>
           <button type="button" onclick="shufflePreviewOptions()" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🔀 Acak Opsi</button>
           <button type="button" onclick="closePreviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
         </div>
@@ -788,6 +796,7 @@
           <button type="button" onclick="filterReviewDetails('WRONG')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition">Salah</button>
           <button type="button" onclick="filterReviewDetails('CORRECT')" class="px-3 py-1 rounded-lg bg-emeraldok/15 text-emeraldok text-xs font-bold hover:bg-emeraldok hover:text-white transition">Benar</button>
           <button type="button" onclick="filterReviewDetails('EMPTY')" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-bold hover:bg-amber-500 hover:text-white transition">Kosong</button>
+          <button type="button" onclick="resetReviewFilters()" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition">↺</button>
         </div>
       </div>
       <p id="reviewFilterCount" class="text-[11px] text-slate-400 no-print"></p>
@@ -928,6 +937,12 @@
       renderUsersTable();
     };
 
+    window.resetReviewFilters = () => {
+      const el = document.getElementById("reviewSearchInput");
+      if (el) el.value = "";
+      filterReviewDetails("ALL");
+    };
+
     window.copyText = async (txt, label = "Teks") => {
       if (!txt) return;
       try {
@@ -972,6 +987,35 @@
       } catch (_) { showToast("Gagal menyalin email.", true); }
     };
 
+    window.copyAllProctorNotes = async () => {
+      const noted = proctorLiveCache.filter(x => (x.proctorNote || "").trim());
+      if (noted.length === 0) return showToast("Belum ada catatan pengawas.", true);
+      const lines = noted.map((p, i) => `${i + 1}. ${p.userName || p.userEmail}: ${p.proctorNote}`);
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast(`${noted.length} catatan pengawas berhasil disalin!`);
+      } catch (_) { showToast("Gagal menyalin catatan.", true); }
+    };
+
+    window.exportLiveToExcel = () => {
+      if (proctorLiveCache.length === 0) return showToast("Tidak ada peserta live saat ini.", true);
+      const data = proctorLiveCache.map((p, i) => ({
+        No: i + 1,
+        Nama: p.userName || "-",
+        Email: p.userEmail || "-",
+        Dijawab: p.answeredCount ?? 0,
+        TotalSoal: p.totalQuestions ?? 0,
+        SisaDetik: p.timeLeft ?? 0,
+        PindahTab: p.tabSwitches ?? 0,
+        CatatanPengawas: p.proctorNote || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "PesertaLive");
+      XLSX.writeFile(wb, "Monitoring_Live_NOVA_CBT.xlsx");
+      showToast("Monitoring_Live_NOVA_CBT.xlsx berhasil diunduh!");
+    };
+
     window.copyProctorReport = async () => {
       const lines = [
         `📡 *LAPORAN PENGAWAS: ${examSettings.title || "NOVA CBT"}*`,
@@ -986,6 +1030,20 @@
         await navigator.clipboard.writeText(lines.join("\n"));
         showToast("Laporan pengawas berhasil disalin!");
       } catch (_) { showToast("Gagal menyalin laporan.", true); }
+    };
+
+    window.copyTop3Summary = async () => {
+      if (cachedResults.length === 0) return showToast("Belum ada data peringkat.", true);
+      const top3 = [...cachedResults].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3);
+      const medals = ["🥇", "🥈", "🥉"];
+      const lines = [
+        `🏆 *TOP 3 PERINGKAT: ${examSettings.title || "NOVA CBT"}*`,
+        ...top3.map((r, i) => `${medals[i]} ${r.userName || r.userEmail} — Skor *${r.score ?? 0}* (${r.correct ?? 0}/${r.total ?? 0})`)
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Top 3 peringkat berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin Top 3.", true); }
     };
 
     window.copyItemAnalysisSummary = async () => {
@@ -1133,6 +1191,12 @@
 
     window.shufflePreviewOptions = () => {
       renderPreviewOptions(shuffleArray(["A", "B", "C", "D"]));
+    };
+
+    window.previewRandomQuestion = () => {
+      if (allQuestionsCache.length === 0) return;
+      const randQ = allQuestionsCache[Math.floor(Math.random() * allQuestionsCache.length)];
+      previewQuestion(randQ.id);
     };
 
     window.previewQuestion = (id) => {
@@ -1292,6 +1356,12 @@
         nextQuestion();
       } else if (key === "P" || e.key === "ArrowLeft") {
         prevQuestion();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        jumpFirstQuestion();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        jumpLastQuestion();
       }
     });
 
@@ -1389,6 +1459,12 @@
 
     document.getElementById("examSettingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      let cleanToken = document.getElementById("setExamToken").value.trim().toUpperCase();
+      if (/\s/.test(cleanToken)) {
+        cleanToken = cleanToken.replace(/\s+/g, "");
+        document.getElementById("setExamToken").value = cleanToken;
+        showToast("Spasi pada token otomatis dihapus.");
+      }
       const payload = {
         title: document.getElementById("setExamTitle").value.trim(),
         announcement: document.getElementById("setExamAnnouncement").value.trim(),
@@ -1397,7 +1473,7 @@
         durationMinutes: Math.max(1, parseInt(document.getElementById("setExamDuration").value, 10) || 30),
         kkm: Math.min(100, Math.max(0, parseInt(document.getElementById("setExamKkm").value, 10) || 75)),
         maxAttempts: Math.max(1, parseInt(document.getElementById("setMaxAttempts").value, 10) || 1),
-        token: document.getElementById("setExamToken").value.trim().toUpperCase(),
+        token: cleanToken,
         showScore: document.getElementById("setShowScore").checked,
         requireFullscreen: document.getElementById("setRequireFullscreen").checked,
         updatedAt: serverTimestamp()
@@ -1809,14 +1885,14 @@
         list.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
             <div class="flex items-start gap-3">
-              <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="mt-1 w-4 h-4 accent-royal shrink-0" />
+              <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="no-print mt-1 w-4 h-4 accent-royal shrink-0" />
               <div class="space-y-1.5">
                 <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}</div>
                 <p class="font-medium text-slate-900 dark:text-slate-100">${d.text}</p>
                 <div class="flex flex-wrap gap-1.5 text-[11px]">${optsHtml}</div>
               </div>
             </div>
-            <div class="flex flex-wrap justify-end items-center gap-1.5 shrink-0">
+            <div class="no-print flex flex-wrap justify-end items-center gap-1.5 shrink-0">
               <button onclick="previewQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-emeraldok/15 text-emeraldok hover:bg-emeraldok hover:text-white text-xs font-bold" title="Preview">👁</button>
               <button onclick="copyQuestionText('${d.id}')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold" title="Salin Soal">📋</button>
               <button onclick="copySingleQuestionJson('${d.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold" title="Salin JSON Soal">{ }</button>
@@ -2108,17 +2184,18 @@
         const ts = r.tabSwitches ?? 0;
         const score = Number(r.score ?? 0);
         const passed = score >= kkm;
+        const scoreColor = score >= 90 ? "text-emeraldok" : passed ? "text-royal" : "text-rose-500";
         const safeEmail = (r.userEmail || "").replace(/'/g, "\\'");
         tbody.innerHTML += `
           <tr>
             <td class="py-3 pr-4 font-semibold">${r.userName || "-"}</td>
             <td class="py-3 pr-4 text-slate-500 dark:text-slate-300"><button type="button" onclick="copyText('${safeEmail}', 'Email')" class="hover:text-royal hover:underline text-left" title="Klik untuk salin email">${r.userEmail || "-"}</button></td>
             <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
-            <td class="py-3 pr-4 font-extrabold text-royal">${score}</td>
+            <td class="py-3 pr-4 font-extrabold ${scoreColor}">${score}</td>
             <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${passed ? 'bg-emeraldok/15 text-emeraldok' : 'bg-rose-500/15 text-rose-500'}">${passed ? 'Lulus' : 'Remedial'}</span></td>
             <td class="py-3 pr-4 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">${ts}x</td>
             <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${formatTimestamp(r.submittedAt)}</td>
-            <td class="py-3 flex items-center gap-2">
+            <td class="py-3 no-print flex items-center gap-2">
               <button onclick="openReviewModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Detail</button>
               <button onclick="deleteResult('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
             </td>
