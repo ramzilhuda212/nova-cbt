@@ -207,6 +207,7 @@
             <div class="no-print flex flex-wrap items-center gap-2">
               <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">🖨 Cetak / PDF</button>
               <button onclick="copyAllFilteredQuestions()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Semua</button>
+              <button onclick="copySubjectSummary()" class="px-3 py-1.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">📋 Daftar Mapel</button>
               <button onclick="copyQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
               <button onclick="downloadQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500 text-white hover:bg-indigo-600 text-xs font-bold transition">⬇ .JSON</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600 hover:text-white text-xs font-bold transition">
@@ -214,6 +215,7 @@
                 <input id="jsonImportInput" type="file" accept=".json" class="hidden" onchange="importQuestionsFromJson(event)" />
               </label>
               <button onclick="toggleShowAnswerKeys()" id="btnToggleKeys" class="px-3 py-1.5 rounded-xl bg-purple-500/15 text-purple-500 hover:bg-purple-500 hover:text-white text-xs font-bold transition">👁 Sembunyikan Kunci</button>
+              <button onclick="exportFilteredQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-emeraldok/15 text-emeraldok hover:bg-emeraldok hover:text-white text-xs font-bold transition">⬇ Excel Terfilter</button>
               <button onclick="exportQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">⬇ Backup Excel</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">
                 ⬆ Import Excel (.xlsx/.csv)
@@ -381,7 +383,10 @@
           <div id="topLeaderboardBox" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-lg">🏆 Top 3 Peringkat Terbaik</h3>
-              <button type="button" onclick="copyTop3Summary()" class="no-print px-3 py-1 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">📋 Salin Top 3</button>
+              <div class="no-print flex items-center gap-1.5">
+                <button type="button" onclick="copyStatsSummary()" class="px-3 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">📊 Salin Statistik</button>
+                <button type="button" onclick="copyTop3Summary()" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">📋 Salin Top 3</button>
+              </div>
             </div>
             <div id="topLeaderboardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
           </div>
@@ -553,6 +558,7 @@
                 <h2 class="text-xl font-extrabold">● Peserta Sedang Ujian (Live)</h2>
                 <span id="proctorLiveCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-royal/15 text-royal">0 Live</span>
                 <span id="proctorFlaggedCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500">0 Perlu Dicek</span>
+                <span id="proctorCompletionBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emeraldok/15 text-emeraldok">Selesai: 0%</span>
               </div>
               <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, catatan pengawas, dan peringatan pindah tab.</p>
               <p id="proctorLastUpdated" class="text-[11px] text-slate-400 mt-0.5">Update: -</p>
@@ -736,6 +742,7 @@
               <button onclick="jumpToLastDoubt()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-[11px] font-bold transition" title="Soal terakhir yang ditandai ragu-ragu">⇤</button>
             </div>
             <button onclick="clearAllDoubts()" class="w-full py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset Semua Ragu-ragu</button>
+            <button onclick="clearAllAnswers()" class="w-full py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">🗑 Kosongkan Jawaban</button>
             <button id="btnFinishNav" onclick="finishExam()" class="w-full py-2 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">✓ Selesai &amp; Kumpulkan</button>
             <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D, R ragu, ←/→, Home/End.</p>
           </div>
@@ -754,6 +761,7 @@
           <h3 class="font-extrabold text-base mt-1">Preview Tampilan Peserta</h3>
         </div>
         <div class="flex items-center gap-1.5">
+          <button type="button" id="btnTogglePrevImg" onclick="togglePreviewImage()" class="hidden px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold transition">🖼 Sembunyikan</button>
           <button type="button" onclick="previewRandomQuestion()" class="px-2.5 py-1 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">🎲 Soal Acak</button>
           <button type="button" onclick="shufflePreviewOptions()" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🔀 Acak Opsi</button>
           <button type="button" onclick="closePreviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
@@ -863,6 +871,7 @@
     let activePreviewQuestion = null;
     let currentReviewMode = "ALL";
     let isSubmittingExam = false;
+    let isSavingQuestion = false;
     let examSettings = {
       title: "Ujian NOVA CBT",
       announcement: "",
@@ -1041,6 +1050,41 @@
         await navigator.clipboard.writeText(txt);
         showToast(`${label} disalin: ${txt}`);
       } catch (_) { showToast("Gagal menyalin.", true); }
+    };
+
+    window.copyStatsSummary = async () => {
+      if (cachedResults.length === 0) return showToast("Belum ada data hasil.", true);
+      const kkm = Number(examSettings.kkm ?? 75);
+      const scores = cachedResults.map(r => Number(r.score ?? 0)).sort((a, b) => a - b);
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      const mid = Math.floor(scores.length / 2);
+      const median = scores.length % 2 !== 0 ? scores[mid] : Math.round((scores[mid - 1] + scores[mid]) / 2);
+      const passCount = scores.filter(s => s >= kkm).length;
+      const text = [
+        `📊 *STATISTIK UJIAN: ${examSettings.title || "NOVA CBT"}*`,
+        `Total Peserta: ${scores.length}`,
+        `Rata-rata: ${avg} | Median: ${median}`,
+        `Tertinggi: ${Math.max(...scores)} | Terendah: ${Math.min(...scores)}`,
+        `Lulus (≥${kkm}): ${passCount} | Remedial: ${scores.length - passCount}`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Statistik ujian berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin statistik.", true); }
+    };
+
+    window.copySubjectSummary = async () => {
+      if (allQuestionsCache.length === 0) return showToast("Belum ada soal.", true);
+      const subCounts = {};
+      allQuestionsCache.forEach(q => {
+        const s = q.subject || "Umum";
+        subCounts[s] = (subCounts[s] || 0) + 1;
+      });
+      const lines = Object.keys(subCounts).sort().map(s => `- ${s}: ${subCounts[s]} soal`);
+      try {
+        await navigator.clipboard.writeText(`📚 *DAFTAR MAPEL NOVA CBT*\n${lines.join("\n")}`);
+        showToast("Daftar mata pelajaran berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin daftar mapel.", true); }
     };
 
     window.copyAllEmailsFromResults = async () => {
@@ -1232,6 +1276,18 @@
       } catch (_) { showToast("Gagal menyalin soal terpilih.", true); }
     };
 
+    window.exportFilteredQuestionsToExcel = () => {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return showToast("Tidak ada soal yang tampil.", true);
+      const exportData = list.map(q => ({
+        MataPelajaran: q.subject || "Umum", Pertanyaan: q.text || "", GambarURL: q.imageUrl || "",
+        OpsiA: q.options?.A || "", OpsiB: q.options?.B || "", OpsiC: q.options?.C || "", OpsiD: q.options?.D || "", Kunci: q.answer || "A"
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "SoalTerfilter"); XLSX.writeFile(wb, "Soal_Terfilter_NOVA_CBT.xlsx");
+      showToast(`${list.length} soal terfilter berhasil diunduh ke Excel!`);
+    };
+
     window.exportSelectedQuestionsToExcel = () => {
       const list = allQuestionsCache.filter(q => selectedQuestionIds.has(q.id));
       if (list.length === 0) return showToast("Belum ada soal terpilih.", true);
@@ -1315,6 +1371,14 @@
       }
     };
 
+    window.togglePreviewImage = () => {
+      const box = document.getElementById("prevQImageBox");
+      const btn = document.getElementById("btnTogglePrevImg");
+      if (!box || !btn) return;
+      const hidden = box.classList.toggle("hidden");
+      btn.textContent = hidden ? "🖼 Tampilkan" : "🖼 Sembunyikan";
+    };
+
     function renderPreviewOptions(order) {
       if (!activePreviewQuestion) return;
       const q = activePreviewQuestion;
@@ -1343,8 +1407,16 @@
       document.getElementById("prevQText").textContent = q.text || "";
       const imgBox = document.getElementById("prevQImageBox");
       const imgEl = document.getElementById("prevQImage");
-      if (q.imageUrl) { imgEl.src = q.imageUrl; imgBox.classList.remove("hidden"); }
-      else { imgEl.src = ""; imgBox.classList.add("hidden"); }
+      const btnToggle = document.getElementById("btnTogglePrevImg");
+      if (q.imageUrl) {
+        imgEl.src = q.imageUrl;
+        imgBox.classList.remove("hidden");
+        if (btnToggle) { btnToggle.classList.remove("hidden"); btnToggle.textContent = "🖼 Sembunyikan"; }
+      } else {
+        imgEl.src = "";
+        imgBox.classList.add("hidden");
+        if (btnToggle) btnToggle.classList.add("hidden");
+      }
       renderPreviewOptions(["A", "B", "C", "D"]);
       document.getElementById("previewQuestionModal").classList.remove("hidden");
     };
@@ -1600,6 +1672,9 @@
         cleanToken = cleanToken.replace(/\s+/g, "");
         document.getElementById("setExamToken").value = cleanToken;
         showToast("Spasi pada token otomatis dihapus.");
+      }
+      if (cleanToken && cleanToken.length < 4 && !confirm("Token kurang dari 4 karakter (mudah ditebak). Tetap simpan pengaturan?")) {
+        return;
       }
       const payload = {
         title: document.getElementById("setExamTitle").value.trim(),
@@ -1921,6 +1996,7 @@
 
     document.getElementById("addQuestionForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSavingQuestion) return;
       const editId = document.getElementById("qEditId").value;
       const subject = document.getElementById("qSubject").value.trim();
       const text = document.getElementById("qText").value.trim();
@@ -1941,11 +2017,19 @@
         options: { A: optA, B: optB, C: optC, D: optD },
         answer: document.getElementById("qAnswer").value
       };
+      const btn = document.getElementById("qSubmitBtn");
+      isSavingQuestion = true;
+      if (btn) { btn.disabled = true; btn.textContent = "Menyimpan..."; }
       try {
         if (editId) { await updateDoc(doc(db, "questions", editId), payload); showToast("Soal berhasil diperbarui!"); }
         else { await addDoc(collection(db, "questions"), { ...payload, createdBy: currentUser.uid, createdAt: serverTimestamp() }); showToast("Soal berhasil disimpan ke Firestore!"); }
         e.target.reset(); updateQuestionCharCounter(""); previewModalImage(""); closeQuestionModal(); loadQuestions();
-      } catch (err) { showToast("Gagal simpan soal: " + err.message, true); }
+      } catch (err) {
+        showToast("Gagal simpan soal: " + err.message, true);
+      } finally {
+        isSavingQuestion = false;
+        if (btn) { btn.disabled = false; btn.textContent = editId ? "Simpan Perubahan" : "Simpan Soal"; }
+      }
     });
 
     window.deleteQuestion = async (id) => {
@@ -2024,8 +2108,11 @@
       if (cntEl) cntEl.textContent = `Menampilkan ${filtered.length} dari ${allQuestionsCache.length} soal`;
       updateBulkDeleteButton();
       if (filtered.length === 0) { list.innerHTML = `<p class="text-slate-500">Tidak ada soal yang cocok.</p>`; return; }
+      const todayStr = new Date().toDateString();
       list.innerHTML = "";
       filtered.forEach((d) => {
+        const isToday = d.createdAt ? new Date(toMillis(d.createdAt)).toDateString() === todayStr : false;
+        const newTag = isToday ? `<span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emeraldok/20 text-emeraldok font-bold">Baru!</span>` : "";
         const imgTag = d.imageUrl ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-cyanaccent/15 text-cyanaccent font-bold">🖼 Gambar</span>` : "";
         const suspectImg = (!d.imageUrl && /gambar|diagram|grafik|perhatikan\s+gambar/i.test(d.text || ""))
           ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold" title="Teks menyebut gambar namun URL gambar kosong">⚠ Cek Gambar?</span>`
@@ -2040,7 +2127,7 @@
             <div class="flex items-start gap-3">
               <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="no-print mt-1 w-4 h-4 accent-royal shrink-0" />
               <div class="space-y-1.5">
-                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}${suspectImg}</div>
+                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${newTag}${imgTag}${suspectImg}</div>
                 <p class="font-medium text-slate-900 dark:text-slate-100">${d.text}</p>
                 <div class="flex flex-wrap gap-1.5 text-[11px]">${optsHtml}</div>
               </div>
@@ -2595,8 +2682,14 @@
       if (updEl) updEl.textContent = `Update: ${new Date().toLocaleTimeString("id-ID")}`;
       const liveCountEl = document.getElementById("proctorLiveCountBadge");
       const flaggedCountEl = document.getElementById("proctorFlaggedCountBadge");
+      const compEl = document.getElementById("proctorCompletionBadge");
       if (liveCountEl) liveCountEl.textContent = `${proctorLiveCache.length} Live`;
       if (flaggedCountEl) flaggedCountEl.textContent = `${proctorLiveCache.filter(x => (x.tabSwitches ?? 0) > 0).length} Perlu Dicek`;
+      if (compEl) {
+        const tot = proctorLiveCache.length + proctorDoneCache.length;
+        const pct = tot ? Math.round((proctorDoneCache.length / tot) * 100) : 0;
+        compEl.textContent = `Selesai: ${pct}%`;
+      }
       renderProctorLists();
     };
 
@@ -2962,6 +3055,16 @@
       saveExamSession();
       renderQuestion();
       showToast("Semua tanda ragu-ragu telah dibersihkan.");
+    };
+
+    window.clearAllAnswers = () => {
+      if (Object.keys(answers).length === 0) return showToast("Belum ada jawaban yang dipilih.");
+      if (!confirm("Yakin ingin mengosongkan SEMUA jawaban yang sudah dipilih?")) return;
+      answers = {};
+      doubts = {};
+      saveExamSession();
+      renderQuestion();
+      showToast("Semua jawaban berhasil dikosongkan.");
     };
 
     window.clearCurrentAnswer = () => {
