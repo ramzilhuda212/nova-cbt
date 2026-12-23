@@ -191,7 +191,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-lg">Rekap Hasil & Nilai Ujian</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Unduh seluruh hasil ujian peserta dalam format Excel (.xlsx).</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Termasuk catatan pindah tab (*Integrity Monitor*) & export Excel (.xlsx).</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Nilai Excel</button>
@@ -206,11 +206,12 @@
                   <th class="py-3 pr-4">Email</th>
                   <th class="py-3 pr-4">Benar / Total</th>
                   <th class="py-3 pr-4">Skor</th>
+                  <th class="py-3 pr-4">Pindah Tab</th>
                   <th class="py-3">Status</th>
                 </tr>
               </thead>
               <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
-                <tr><td colspan="5" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
+                <tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
               </tbody>
             </table>
           </div>
@@ -246,8 +247,13 @@
       <!-- PANEL PENGAWAS -->
       <section id="panelProctor" class="hidden space-y-6">
         <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-          <h2 class="text-xl font-extrabold">Panel Pengawas Realtime</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pantau status kehadiran dan aktivitas peserta ujian secara langsung.</p>
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-extrabold">Panel Pengawas Realtime</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pantau status, skor, dan peringatan pindah tab peserta ujian.</p>
+            </div>
+            <button onclick="loadProctorView()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+          </div>
           <div id="proctorList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian aktif.</div>
           </div>
@@ -262,15 +268,20 @@
             <h2 id="studentCardName" class="text-2xl font-extrabold mt-1">Peserta Ujian</h2>
             <p id="studentCardEmail" class="text-sm opacity-90"></p>
           </div>
-          <button onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
+          <button id="btnStartExam" onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
+        </div>
+
+        <div id="recoveryBanner" class="hidden p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-sm font-medium">
+          ⚡ Ditemukan sesi ujian yang belum selesai! Klik <strong>Lanjutkan Ujian</strong> di atas untuk memulihkan jawaban dan sisa waktu kamu.
         </div>
 
         <div id="examLobbyInfo" class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
           <h3 class="font-bold text-base">Petunjuk Pengerjaan</h3>
           <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
-            <li>Setiap jawaban yang kamu pilih otomatis tersimpan (Auto-save) ke Firebase.</li>
+            <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save & Recovery</strong>) di perangkat Anda.</li>
+            <li>Urutan soal diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
+            <li>Jangan berpindah tab atau keluar dari halaman ujian; sistem mencatat aktivitas tersebut sebagai indikator untuk Pengawas.</li>
             <li>Gunakan tombol <strong>Ragu-ragu</strong> untuk menandai soal yang ingin dicek ulang.</li>
-            <li>Jangan keluar dari halaman ujian sebelum menekan tombol <strong>Selesai</strong>.</li>
           </ul>
         </div>
       </section>
@@ -281,8 +292,12 @@
           <div>
             <span class="text-xs text-slate-500">Nomor Soal</span>
             <h3 id="examProgressText" class="font-extrabold text-base">Soal 1 dari 1</h3>
+            <p id="autoSaveStatus" class="text-[11px] text-emeraldok font-medium mt-0.5">● Tersimpan otomatis</p>
           </div>
-          <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
+          <div class="flex items-center gap-3">
+            <span id="integrityBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">⚠ Pindah Tab: 0</span>
+            <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
+          </div>
           <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai & Kumpulkan</button>
         </div>
 
@@ -347,8 +362,69 @@
     let currentIndex = 0;
     let answers = {};
     let doubts = {};
+    let tabSwitches = 0;
+    let isExamActive = false;
     let timerInterval = null;
     let timeLeft = 1800;
+
+    const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
+
+    function saveExamSession() {
+      const key = getStorageKey();
+      if (!key || !isExamActive) return;
+      const payload = {
+        examQuestions,
+        answers,
+        doubts,
+        currentIndex,
+        timeLeft,
+        tabSwitches,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(key, JSON.stringify(payload));
+      const statusEl = document.getElementById("autoSaveStatus");
+      if (statusEl) statusEl.textContent = "● Tersimpan otomatis";
+    }
+
+    function clearExamSession() {
+      const key = getStorageKey();
+      if (key) localStorage.removeItem(key);
+    }
+
+    function checkRecoveryBanner() {
+      const key = getStorageKey();
+      const saved = key ? localStorage.getItem(key) : null;
+      const banner = document.getElementById("recoveryBanner");
+      const btn = document.getElementById("btnStartExam");
+      if (saved) {
+        banner.classList.remove("hidden");
+        btn.textContent = "Lanjutkan Ujian →";
+      } else {
+        banner.classList.add("hidden");
+        btn.textContent = "Mulai Ujian Sekarang →";
+      }
+    }
+
+    // Exam Integrity Monitor: deteksi pindah tab saat ujian berlangsung
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isExamActive) {
+        tabSwitches++;
+        saveExamSession();
+        const badge = document.getElementById("integrityBadge");
+        badge.classList.remove("hidden");
+        badge.textContent = `⚠ Pindah Tab: ${tabSwitches}`;
+        showToast(`Peringatan! Anda meninggalkan halaman ujian (${tabSwitches}x).`, true);
+      }
+    });
+
+    const shuffleArray = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
 
     const showToast = (msg, isError = false) => {
       const t = document.getElementById("toast");
@@ -415,6 +491,7 @@
 
     window.handleLogout = async () => {
       clearInterval(timerInterval);
+      isExamActive = false;
       await logoutUser();
       showToast("Berhasil keluar.");
     };
@@ -454,6 +531,7 @@
         document.getElementById("panelStudent").classList.remove("hidden");
         document.getElementById("studentCardName").textContent = currentProfile.fullName || "Peserta";
         document.getElementById("studentCardEmail").textContent = currentUser.email;
+        checkRecoveryBanner();
       }
     });
 
@@ -621,7 +699,6 @@
         const result = await mammoth.extractRawText({ arrayBuffer });
         const rawText = result.value;
 
-        // Pisahkan teks menjadi blok-blok soal berdasarkan kata "Pertanyaan:"
         const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
         const questionsParsed = [];
         let current = null;
@@ -683,27 +760,30 @@
     // Hasil & Export Nilai Excel
     window.loadResults = async () => {
       const tbody = document.getElementById("resultsTableBody");
-      tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
         cachedResults = snap.docs.map(d => d.data());
         if (cachedResults.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
           return;
         }
         tbody.innerHTML = "";
         cachedResults.forEach((r) => {
+          const ts = r.tabSwitches ?? 0;
+          const tsClass = ts > 0 ? "text-amber-500 font-bold" : "text-slate-400";
           tbody.innerHTML += `
             <tr>
               <td class="py-3 pr-4 font-semibold">${r.userName || "-"}</td>
               <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${r.userEmail || "-"}</td>
               <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
               <td class="py-3 pr-4 font-extrabold text-royal">${r.score ?? 0}</td>
+              <td class="py-3 pr-4 ${tsClass}">${ts}x</td>
               <td class="py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">${r.status || "Selesai"}</span></td>
             </tr>`;
         });
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-rose-500">Gagal memuat hasil: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-rose-500">Gagal memuat hasil: ${err.message}</td></tr>`;
       }
     };
 
@@ -716,6 +796,7 @@
         Benar: r.correct ?? 0,
         TotalSoal: r.total ?? 0,
         Skor: r.score ?? 0,
+        PindahTab: r.tabSwitches ?? 0,
         Status: r.status || "Selesai"
       }));
       const ws = XLSX.utils.json_to_sheet(exportData);
@@ -778,45 +859,92 @@
     };
 
     // Proctor View
-    async function loadProctorView() {
+    window.loadProctorView = async () => {
       const snap = await getDocs(collection(db, "exam_attempts"));
       const box = document.getElementById("proctorList");
-      if (snap.empty) return;
+      if (snap.empty) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian selesai.</div>`;
+        return;
+      }
       box.innerHTML = "";
       snap.forEach((d) => {
         const data = d.data();
+        const ts = data.tabSwitches ?? 0;
+        const warnHtml = ts > 0 ? `<p class="text-xs text-amber-500 font-bold mt-1">⚠ Pindah Tab: ${ts}x</p>` : `<p class="text-xs text-slate-400 mt-1">Pindah Tab: 0x</p>`;
         box.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <p class="font-bold text-sm">${data.userName || data.userEmail}</p>
             <p class="text-xs text-emeraldok mt-1">Status: ${data.status || "Selesai"} • Skor: ${data.score ?? "-"}</p>
+            ${warnHtml}
           </div>`;
       });
-    }
+    };
 
-    // Exam Engine (Peserta)
+    // Exam Engine (Peserta) dengan Auto-Save Recovery & Smart Randomization
     window.startExam = async () => {
-      const snap = await getDocs(collection(db, "questions"));
-      examQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (examQuestions.length === 0) {
-        return showToast("Belum ada soal yang dibuat oleh Guru/Admin.", true);
+      const key = getStorageKey();
+      const savedRaw = key ? localStorage.getItem(key) : null;
+
+      if (savedRaw) {
+        try {
+          const saved = JSON.parse(savedRaw);
+          if (saved.examQuestions && saved.examQuestions.length > 0) {
+            examQuestions = saved.examQuestions;
+            answers = saved.answers || {};
+            doubts = saved.doubts || {};
+            currentIndex = saved.currentIndex || 0;
+            timeLeft = saved.timeLeft || 1800;
+            tabSwitches = saved.tabSwitches || 0;
+            showToast("Sesi ujian sebelumnya berhasil dipulihkan!");
+          }
+        } catch (_) {
+          clearExamSession();
+        }
       }
-      currentIndex = 0;
-      answers = {};
-      doubts = {};
+
+      if (!savedRaw || examQuestions.length === 0) {
+        const snap = await getDocs(collection(db, "questions"));
+        const rawQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (rawQuestions.length === 0) {
+          return showToast("Belum ada soal yang dibuat oleh Guru/Admin.", true);
+        }
+        // Smart Randomization: acak urutan soal
+        examQuestions = shuffleArray(rawQuestions);
+        currentIndex = 0;
+        answers = {};
+        doubts = {};
+        tabSwitches = 0;
+        timeLeft = 1800;
+      }
+
+      isExamActive = true;
+      const badge = document.getElementById("integrityBadge");
+      if (tabSwitches > 0) {
+        badge.classList.remove("hidden");
+        badge.textContent = `⚠ Pindah Tab: ${tabSwitches}`;
+      } else {
+        badge.classList.add("hidden");
+      }
+
       document.getElementById("panelStudent").classList.add("hidden");
       document.getElementById("panelExamEngine").classList.remove("hidden");
       renderQuestion();
       startTimer();
+      saveExamSession();
     };
 
     function startTimer() {
-      timeLeft = 1800;
       clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        timeLeft--;
+      const updateDisplay = () => {
         const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
         const s = String(timeLeft % 60).padStart(2, "0");
         document.getElementById("examTimer").textContent = `${m}:${s}`;
+      };
+      updateDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+        if (timeLeft % 5 === 0) saveExamSession();
         if (timeLeft <= 0) finishExam();
       }, 1000);
     }
@@ -837,7 +965,11 @@
             : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-royal"
         }`;
         btn.textContent = `${key}. ${q.options[key]}`;
-        btn.onclick = () => { answers[q.id] = key; renderQuestion(); };
+        btn.onclick = () => {
+          answers[q.id] = key;
+          saveExamSession();
+          renderQuestion();
+        };
         optBox.appendChild(btn);
       });
 
@@ -851,21 +983,42 @@
         const b = document.createElement("button");
         b.className = `h-9 rounded-lg text-xs font-bold ${color}`;
         b.textContent = idx + 1;
-        b.onclick = () => { currentIndex = idx; renderQuestion(); };
+        b.onclick = () => {
+          currentIndex = idx;
+          saveExamSession();
+          renderQuestion();
+        };
         nav.appendChild(b);
       });
     }
 
-    window.prevQuestion = () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); } };
-    window.nextQuestion = () => { if (currentIndex < examQuestions.length - 1) { currentIndex++; renderQuestion(); } };
+    window.prevQuestion = () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        saveExamSession();
+        renderQuestion();
+      }
+    };
+    window.nextQuestion = () => {
+      if (currentIndex < examQuestions.length - 1) {
+        currentIndex++;
+        saveExamSession();
+        renderQuestion();
+      }
+    };
     window.toggleDoubt = () => {
       const id = examQuestions[currentIndex].id;
       doubts[id] = !doubts[id];
+      saveExamSession();
       renderQuestion();
     };
 
     window.finishExam = async () => {
+      if (isExamActive && timeLeft > 0) {
+        if (!confirm("Yakin ingin mengakhiri ujian dan mengumpulkan semua jawaban?")) return;
+      }
       clearInterval(timerInterval);
+      isExamActive = false;
       let benar = 0;
       examQuestions.forEach((q) => { if (answers[q.id] === q.answer) benar++; });
       const score = Math.round((benar / examQuestions.length) * 100);
@@ -878,14 +1031,17 @@
           score,
           correct: benar,
           total: examQuestions.length,
+          tabSwitches,
           status: "Selesai",
           submittedAt: serverTimestamp()
         });
+        clearExamSession();
         showToast(`Ujian selesai! Skor kamu: ${score}`);
       } catch (err) { showToast("Gagal simpan hasil: " + err.message, true); }
 
       document.getElementById("panelExamEngine").classList.add("hidden");
       document.getElementById("panelStudent").classList.remove("hidden");
+      checkRecoveryBanner();
     };
   </script>
 </body>
