@@ -174,6 +174,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">⬇ Backup Soal Excel</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">
                 ⬆ Import Excel (.xlsx/.csv)
                 <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importQuestionsFromExcel(event)" />
@@ -392,6 +393,9 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5">
+            <div id="questionImageBox" class="hidden">
+              <img id="questionImage" src="" alt="Gambar Soal" class="max-h-72 rounded-xl border border-slate-200 dark:border-slate-700 object-contain" />
+            </div>
             <div id="questionPrompt" class="font-semibold leading-relaxed" style="font-size: 18px;"></div>
             <div id="questionOptions" class="space-y-2.5"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
@@ -414,12 +418,13 @@
 
   <!-- MODAL TAMBAH / EDIT SOAL -->
   <div id="questionModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-white dark:bg-carddark rounded-2xl p-6 space-y-4">
+    <div class="w-full max-w-lg bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <h3 id="questionModalTitle" class="font-extrabold text-lg">Tambah Soal ke Firestore</h3>
       <form id="addQuestionForm" class="space-y-3">
         <input id="qEditId" type="hidden" />
         <input id="qSubject" required placeholder="Mata Pelajaran (mis. Matematika)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <textarea id="qText" required rows="3" placeholder="Tulis pertanyaan di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+        <input id="qImageUrl" type="url" placeholder="URL Gambar Soal (Opsional, mis. https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input id="qOptA" required placeholder="Pilihan A" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input id="qOptB" required placeholder="Pilihan B" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input id="qOptC" required placeholder="Pilihan C" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -471,7 +476,6 @@
       if (el) el.style.fontSize = `${promptFontSize}px`;
     };
 
-    // Keyboard shortcuts saat ujian aktif
     document.addEventListener("keydown", (e) => {
       if (!isExamActive || examQuestions.length === 0) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
@@ -481,11 +485,8 @@
         answers[q.id] = key;
         saveExamSession();
         renderQuestion();
-      } else if (e.key === "ArrowRight") {
-        nextQuestion();
-      } else if (e.key === "ArrowLeft") {
-        prevQuestion();
-      }
+      } else if (e.key === "ArrowRight") nextQuestion();
+      else if (e.key === "ArrowLeft") prevQuestion();
     });
 
     async function loadExamSettings() {
@@ -689,7 +690,7 @@
       }
     });
 
-    // Bank Soal (Tambah, Edit, Hapus, Filter Mapel)
+    // Bank Soal (Tambah, Edit, Hapus, Gambar, Filter Mapel)
     window.openQuestionModal = () => {
       document.getElementById("qEditId").value = "";
       document.getElementById("addQuestionForm").reset();
@@ -704,6 +705,7 @@
       document.getElementById("qEditId").value = q.id;
       document.getElementById("qSubject").value = q.subject || "";
       document.getElementById("qText").value = q.text || "";
+      document.getElementById("qImageUrl").value = q.imageUrl || "";
       document.getElementById("qOptA").value = q.options?.A || "";
       document.getElementById("qOptB").value = q.options?.B || "";
       document.getElementById("qOptC").value = q.options?.C || "";
@@ -722,6 +724,7 @@
       const payload = {
         subject: document.getElementById("qSubject").value.trim(),
         text: document.getElementById("qText").value.trim(),
+        imageUrl: document.getElementById("qImageUrl").value.trim(),
         options: {
           A: document.getElementById("qOptA").value.trim(),
           B: document.getElementById("qOptB").value.trim(),
@@ -763,9 +766,10 @@
       if (filtered.length === 0) { list.innerHTML = `<p class="text-slate-500">Tidak ada soal yang cocok.</p>`; return; }
       list.innerHTML = "";
       filtered.forEach((d) => {
+        const imgTag = d.imageUrl ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-cyanaccent/15 text-cyanaccent font-bold">🖼 Gambar</span>` : "";
         list.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
-            <div><span class="text-xs font-bold text-royal">${d.subject}</span><p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
+            <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}<p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
             <div class="flex items-center gap-2 shrink-0">
               <button onclick="editQuestion('${d.id}')" class="px-3 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Edit</button>
               <button onclick="deleteQuestion('${d.id}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
@@ -774,9 +778,28 @@
       });
     };
 
-    // ==================== TEMPLATE & IMPORT EXCEL ====================
+    // ==================== BACKUP, TEMPLATE & IMPORT EXCEL ====================
+    window.exportQuestionsToExcel = () => {
+      if (allQuestionsCache.length === 0) return showToast("Belum ada soal untuk dibackup.", true);
+      const exportData = allQuestionsCache.map(q => ({
+        MataPelajaran: q.subject || "Umum",
+        Pertanyaan: q.text || "",
+        GambarURL: q.imageUrl || "",
+        OpsiA: q.options?.A || "",
+        OpsiB: q.options?.B || "",
+        OpsiC: q.options?.C || "",
+        OpsiD: q.options?.D || "",
+        Kunci: q.answer || "A"
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "BankSoal");
+      XLSX.writeFile(wb, "Backup_Bank_Soal_NOVA_CBT.xlsx");
+      showToast("Backup_Bank_Soal_NOVA_CBT.xlsx berhasil diunduh!");
+    };
+
     window.downloadQuestionTemplate = () => {
-      const ws = XLSX.utils.json_to_sheet([{ MataPelajaran: "Matematika", Pertanyaan: "Berapakah hasil dari 12 + 8?", OpsiA: "18", OpsiB: "20", OpsiC: "22", OpsiD: "24", Kunci: "B" }]);
+      const ws = XLSX.utils.json_to_sheet([{ MataPelajaran: "Matematika", Pertanyaan: "Berapakah hasil dari 12 + 8?", GambarURL: "", OpsiA: "18", OpsiB: "20", OpsiC: "22", OpsiD: "24", Kunci: "B" }]);
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "TemplateSoal"); XLSX.writeFile(wb, "Template_Soal_NOVA_CBT.xlsx");
       showToast("Template Excel berhasil diunduh!");
     };
@@ -791,6 +814,7 @@
           if (!r.Pertanyaan) continue;
           await addDoc(collection(db, "questions"), {
             subject: String(r.MataPelajaran || "Umum"), text: String(r.Pertanyaan),
+            imageUrl: String(r.GambarURL || "").trim(),
             options: { A: String(r.OpsiA ?? ""), B: String(r.OpsiB ?? ""), C: String(r.OpsiC ?? ""), D: String(r.OpsiD ?? "") },
             answer: String(r.Kunci || "A").trim().toUpperCase(), createdBy: currentUser.uid, createdAt: serverTimestamp()
           });
@@ -817,8 +841,8 @@
         const lines = result.value.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
         const questionsParsed = []; let current = null;
         for (const line of lines) {
-          if (/^Mapel\s*:/i.test(line)) { if (current && current.text) questionsParsed.push(current); current = { subject: line.replace(/^Mapel\s*:/i, "").trim() || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; }
-          else if (/^Pertanyaan\s*:/i.test(line)) { if (!current) current = { subject: "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; else if (current.text) { questionsParsed.push(current); current = { subject: current.subject || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; } current.text = line.replace(/^Pertanyaan\s*:/i, "").trim(); }
+          if (/^Mapel\s*:/i.test(line)) { if (current && current.text) questionsParsed.push(current); current = { subject: line.replace(/^Mapel\s*:/i, "").trim() || "Umum", text: "", imageUrl: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; }
+          else if (/^Pertanyaan\s*:/i.test(line)) { if (!current) current = { subject: "Umum", text: "", imageUrl: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; else if (current.text) { questionsParsed.push(current); current = { subject: current.subject || "Umum", text: "", imageUrl: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; } current.text = line.replace(/^Pertanyaan\s*:/i, "").trim(); }
           else if (current && /^A[\.\)]\s*/i.test(line)) current.options.A = line.replace(/^A[\.\)]\s*/i, "").trim();
           else if (current && /^B[\.\)]\s*/i.test(line)) current.options.B = line.replace(/^B[\.\)]\s*/i, "").trim();
           else if (current && /^C[\.\)]\s*/i.test(line)) current.options.C = line.replace(/^C[\.\)]\s*/i, "").trim();
@@ -1063,6 +1087,18 @@
     function renderQuestion() {
       const q = examQuestions[currentIndex];
       document.getElementById("examProgressText").textContent = `Soal ${currentIndex + 1} dari ${examQuestions.length}`;
+
+      // Tampilkan gambar soal jika ada
+      const imgBox = document.getElementById("questionImageBox");
+      const imgEl = document.getElementById("questionImage");
+      if (q.imageUrl) {
+        imgEl.src = q.imageUrl;
+        imgBox.classList.remove("hidden");
+      } else {
+        imgEl.src = "";
+        imgBox.classList.add("hidden");
+      }
+
       const promptEl = document.getElementById("questionPrompt");
       promptEl.textContent = q.text;
       promptEl.style.fontSize = `${promptFontSize}px`;
@@ -1100,7 +1136,13 @@
     window.toggleDoubt = () => { doubts[examQuestions[currentIndex].id] = !doubts[examQuestions[currentIndex].id]; saveExamSession(); renderQuestion(); };
 
     window.finishExam = async () => {
-      if (isExamActive && timeLeft > 0 && !confirm("Yakin ingin mengakhiri ujian dan mengumpulkan semua jawaban?")) return;
+      if (isExamActive && timeLeft > 0) {
+        const answeredCount = Object.keys(answers).length;
+        const doubtCount = Object.values(doubts).filter(Boolean).length;
+        const unansweredCount = examQuestions.length - answeredCount;
+        const msg = `Ringkasan Pengerjaan:\n• Sudah dijawab: ${answeredCount} soal\n• Belum dijawab: ${unansweredCount} soal\n• Ditandai Ragu-ragu: ${doubtCount} soal\n\nYakin ingin mengakhiri ujian dan mengumpulkan semua jawaban?`;
+        if (!confirm(msg)) return;
+      }
       clearInterval(timerInterval); clearInterval(heartbeatInterval); isExamActive = false;
       let benar = 0; examQuestions.forEach((q) => { if (answers[q.id] === q.answer) benar++; });
       const score = Math.round((benar / examQuestions.length) * 100);
