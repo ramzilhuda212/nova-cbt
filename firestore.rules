@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function hasRole(role) {
+      return isSignedIn() && getUserData().role == role;
+    }
+
+    // Koleksi users
+    match /users/{userId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId || 
+        hasRole('super_admin') || 
+        hasRole('institution_admin') ||
+        hasRole('teacher') ||
+        hasRole('proctor')
+      );
+      allow write: if hasRole('super_admin') || hasRole('institution_admin');
+    }
+
+    // Koleksi kunci jawaban (hanya Admin & Guru, peserta DILARANG baca)
+    match /question_keys/{questionId} {
+      allow read, write: if hasRole('super_admin') || hasRole('institution_admin') || hasRole('teacher');
+    }
+
+    // Koleksi soal
+    match /questions/{questionId} {
+      allow read: if isSignedIn();
+      allow write: if hasRole('super_admin') || hasRole('institution_admin') || hasRole('teacher');
+    }
+
+    // Koleksi ujian
+    match /exams/{examId} {
+      allow read: if isSignedIn();
+      allow write: if hasRole('super_admin') || hasRole('institution_admin') || hasRole('teacher');
+    }
+
+    // Koleksi percobaan ujian peserta
+    match /exam_attempts/{attemptId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid || 
+        hasRole('proctor') || 
+        hasRole('teacher') || 
+        hasRole('institution_admin') ||
+        hasRole('super_admin')
+      );
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        (resource.data.studentId == request.auth.uid && resource.data.status == 'in_progress') ||
+        hasRole('proctor') ||
+        hasRole('institution_admin')
+      );
+    }
+  }
+}
