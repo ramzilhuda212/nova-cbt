@@ -138,7 +138,7 @@
             <button type="button" onclick="togglePasswordVisibility('regPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emeraldok text-sm" title="Tampilkan/Sembunyikan Password">👁</button>
           </div>
         </div>
-        <button type="submit" class="w-full py-3 mt-2 rounded-xl bg-emeraldok hover:bg-emerald-600 text-white font-bold text-sm transition">Daftar Sekarang</button>
+        <button id="btnRegisterSubmit" type="submit" class="w-full py-3 mt-2 rounded-xl bg-emeraldok hover:bg-emerald-600 text-white font-bold text-sm transition">Daftar Sekarang</button>
       </form>
     </div>
   </div>
@@ -205,6 +205,7 @@
               <p id="questionFilterCount" class="text-[11px] text-slate-500 dark:text-slate-400">Menampilkan 0 dari 0 soal</p>
             </div>
             <div class="no-print flex flex-wrap items-center gap-2">
+              <button onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition" title="Lompat ke Bawah">↓</button>
               <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">🖨 Cetak / PDF</button>
               <button onclick="copyAllFilteredQuestions()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Semua</button>
               <button onclick="copyFilteredQuestionsBrief()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Ringkas</button>
@@ -249,7 +250,7 @@
             <button type="button" onclick="resetQuestionFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
           </div>
 
-          <!-- Ringkasan Jumlah Soal per Mata Pelajaran & Sebaran Kunci -->
+          <!-- Ringkasan Jumlah Soal per Mata Pelajaran (Klik untuk filter) & Sebaran Kunci -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="subjectCountBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
             <div id="keyDistributionBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
@@ -272,7 +273,7 @@
           </div>
 
           <p class="no-print text-[11px] text-slate-500 dark:text-slate-400">
-            Catatan: Untuk upload Word, gunakan file <strong>.docx</strong> (jika dari template <strong>.doc</strong>, buka di Word lalu <em>Save As → .docx</em>).
+            Catatan: Untuk upload Word, gunakan file <strong>.docx</strong> (jika dari template <strong>.doc</strong>, buka di Word lalu <em>Save As → .docx</em>). Klik badge mata pelajaran di atas untuk filter cepat.
           </p>
           <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal", "Import Excel", "Import Word", atau "Import .JSON".</div>
         </div>
@@ -298,7 +299,7 @@
             <div>
               <label class="block text-xs font-semibold mb-1">Pengumuman / Catatan di Lobby Peserta (Opsional)</label>
               <textarea id="setExamAnnouncement" rows="2" oninput="updateAnnouncementCounter(this.value)" placeholder="Misal: Kerjakan dengan jujur. Jika terjadi kendala teknis, segera hubungi pengawas." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></textarea>
-              <p id="announcementCounter" class="text-[11px] text-slate-400 text-right mt-0.5">0 karakter</p>
+              <p id="announcementCounter" class="text-[11px] text-slate-400 text-right mt-0.5">0 kata • 0 karakter</p>
             </div>
             <div class="space-y-2">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -560,7 +561,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-xl font-extrabold">● Peserta Sedang Ujian (Live)</h2>
                 <span id="proctorLiveCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-royal/15 text-royal">0 Live</span>
-                <span id="proctorFlaggedCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500">0 Perlu Dicek</span>
+                <button type="button" onclick="quickFilterProctorFlagged()" id="proctorFlaggedCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white transition" title="Klik untuk filter peserta yang pindah tab">0 Perlu Dicek</button>
                 <span id="proctorCompletionBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emeraldok/15 text-emeraldok">Selesai: 0%</span>
               </div>
               <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, catatan pengawas, dan peringatan pindah tab.</p>
@@ -591,6 +592,7 @@
               <option value="TAB">Perlu Dicek (Pindah Tab &gt; 0)</option>
               <option value="NOTE">Hanya yang Memiliki Catatan</option>
             </select>
+            <button type="button" onclick="resetProctorFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
           </div>
 
           <div id="proctorLiveList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -840,7 +842,10 @@
         </div>
       </div>
       <div class="flex flex-col sm:flex-row gap-2 items-center no-print">
-        <input id="reviewSearchInput" oninput="filterReviewDetails(currentReviewMode)" placeholder="🔍 Cari kata kunci soal..." class="flex-1 w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+        <div class="relative flex-1 w-full">
+          <input id="reviewSearchInput" oninput="filterReviewDetails(currentReviewMode)" placeholder="🔍 Cari kata kunci soal..." class="w-full px-3 pr-7 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+          <button type="button" onclick="clearInput('reviewSearchInput', () => filterReviewDetails(currentReviewMode))" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
+        </div>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" onclick="filterReviewDetails('ALL')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-royal hover:text-white transition">Semua</button>
           <button type="button" onclick="filterReviewDetails('WRONG')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition">Salah</button>
@@ -882,6 +887,7 @@
     let isSubmittingExam = false;
     let isSavingQuestion = false;
     let isSavingSettings = false;
+    let isRegistering = false;
     let examSettings = {
       title: "Ujian NOVA CBT",
       announcement: "",
@@ -909,6 +915,28 @@
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
 
+    window.quickFilterSubject = (subj) => {
+      const sel = document.getElementById("filterSubjectSelect");
+      if (!sel) return;
+      sel.value = sel.value === subj ? "ALL" : subj;
+      renderQuestionsList();
+    };
+
+    window.quickFilterProctorFlagged = () => {
+      const sel = document.getElementById("filterProctorSelect");
+      if (!sel) return;
+      sel.value = sel.value === "TAB" ? "ALL" : "TAB";
+      renderProctorLists();
+    };
+
+    window.resetProctorFilters = () => {
+      const s = document.getElementById("searchProctorInput");
+      const f = document.getElementById("filterProctorSelect");
+      if (s) s.value = "";
+      if (f) f.value = "ALL";
+      renderProctorLists();
+    };
+
     window.scrollReviewModal = (pos) => {
       const card = document.getElementById("reviewModalCard");
       if (!card) return;
@@ -923,7 +951,10 @@
 
     window.updateAnnouncementCounter = (val = "") => {
       const el = document.getElementById("announcementCounter");
-      if (el) el.textContent = `${val.length} karakter`;
+      if (!el) return;
+      const trimmed = val.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      el.textContent = `${words} kata • ${val.length} karakter`;
     };
 
     window.copyExamInvite = async () => {
@@ -1721,6 +1752,11 @@
     document.getElementById("examSettingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isSavingSettings) return;
+      const startVal = document.getElementById("setExamStart").value || "";
+      const endVal = document.getElementById("setExamEnd").value || "";
+      if (startVal && endVal && new Date(endVal).getTime() <= new Date(startVal).getTime()) {
+        return showToast("Jadwal Tutup harus lebih lambat dari Jadwal Mulai!", true);
+      }
       let cleanToken = document.getElementById("setExamToken").value.trim().toUpperCase();
       if (/\s/.test(cleanToken)) {
         cleanToken = cleanToken.replace(/\s+/g, "");
@@ -1737,8 +1773,8 @@
       const payload = {
         title: document.getElementById("setExamTitle").value.trim(),
         announcement: document.getElementById("setExamAnnouncement").value.trim(),
-        startTime: document.getElementById("setExamStart").value || "",
-        endTime: document.getElementById("setExamEnd").value || "",
+        startTime: startVal,
+        endTime: endVal,
         durationMinutes: Math.max(1, parseInt(document.getElementById("setExamDuration").value, 10) || 30),
         kkm: kkmVal,
         maxAttempts: Math.max(1, parseInt(document.getElementById("setMaxAttempts").value, 10) || 1),
@@ -1879,10 +1915,18 @@
 
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isRegistering) return;
+      const btn = document.getElementById("btnRegisterSubmit");
+      isRegistering = true;
+      if (btn) { btn.disabled = true; btn.textContent = "Mendaftarkan..."; }
       try {
         await registerUser(document.getElementById("regEmail").value, document.getElementById("regPassword").value, document.getElementById("regName").value);
         e.target.reset(); closeRegisterModal(); showToast("Akun berhasil dibuat!");
       } catch (err) { showToast("Gagal daftar: " + err.message, true); }
+      finally {
+        isRegistering = false;
+        if (btn) { btn.disabled = false; btn.textContent = "Daftar Sekarang"; }
+      }
     });
 
     window.handleGoogleLogin = async () => {
@@ -2145,7 +2189,10 @@
 
       const badgeBox = document.getElementById("subjectCountBadges");
       if (badgeBox) {
-        badgeBox.innerHTML = subjects.map(s => `<span class="px-2.5 py-0.5 rounded-full bg-royal/10 text-royal font-semibold">${s}: ${subCounts[s]}</span>`).join("");
+        badgeBox.innerHTML = subjects.map(s => {
+          const safeS = s.replace(/'/g, "\\'");
+          return `<button type="button" onclick="quickFilterSubject('${safeS}')" class="px-2.5 py-0.5 rounded-full bg-royal/10 text-royal hover:bg-royal hover:text-white font-semibold transition" title="Klik untuk filter mapel ${s}">${s}: ${subCounts[s]}</button>`;
+        }).join("");
       }
       const keyBox = document.getElementById("keyDistributionBadges");
       if (keyBox) {
@@ -2180,6 +2227,8 @@
         const isToday = d.createdAt ? new Date(toMillis(d.createdAt)).toDateString() === todayStr : false;
         const newTag = isToday ? `<span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emeraldok/20 text-emeraldok font-bold">Baru!</span>` : "";
         const imgTag = d.imageUrl ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-cyanaccent/15 text-cyanaccent font-bold">🖼 Gambar</span>` : "";
+        const validKey = ["A", "B", "C", "D"].includes(d.answer);
+        const keyWarn = !validKey ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 font-bold" title="Kunci jawaban harus A, B, C, atau D">⚠ Cek Kunci</span>` : "";
         const suspectImg = (!d.imageUrl && /gambar|diagram|grafik|perhatikan\s+gambar/i.test(d.text || ""))
           ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold" title="Teks menyebut gambar namun URL gambar kosong">⚠ Cek Gambar?</span>`
           : "";
@@ -2193,7 +2242,7 @@
             <div class="flex items-start gap-3">
               <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="no-print mt-1 w-4 h-4 accent-royal shrink-0" />
               <div class="space-y-1.5">
-                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${newTag}${imgTag}${suspectImg}</div>
+                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${newTag}${imgTag}${keyWarn}${suspectImg}</div>
                 <p class="font-medium text-slate-900 dark:text-slate-100">${d.text}</p>
                 <div class="flex flex-wrap gap-1.5 text-[11px]">${optsHtml}</div>
               </div>
