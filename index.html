@@ -183,7 +183,10 @@
         <!-- Isi Tab Bank Soal -->
         <div id="adminTabQuestions" class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
+            <div>
+              <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
+              <p id="questionFilterCount" class="text-[11px] text-slate-500 dark:text-slate-400">Menampilkan 0 dari 0 soal</p>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="exportQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">⬇ Backup Excel</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">
@@ -264,7 +267,10 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold mb-1">Token Ujian</label>
-                <input id="setExamToken" placeholder="Kosong = bebas" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
+                <div class="flex gap-1">
+                  <input id="setExamToken" placeholder="Bebas" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
+                  <button type="button" onclick="generateRandomToken()" title="Generate Token Acak" class="px-2.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🎲</button>
+                </div>
               </div>
             </div>
             <div class="space-y-2">
@@ -360,11 +366,12 @@
                     <th class="py-3 pr-4">Skor</th>
                     <th class="py-3 pr-4">Ket.</th>
                     <th class="py-3 pr-4">Pindah Tab</th>
+                    <th class="py-3 pr-4">Waktu Selesai</th>
                     <th class="py-3">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
-                  <tr><td colspan="7" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
+                  <tr><td colspan="8" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -387,7 +394,10 @@
               <h3 class="font-bold text-lg">Manajemen Pengguna &amp; Hak Akses</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Ubah peran pengguna menjadi Guru, Pengawas, atau Super Admin.</p>
             </div>
-            <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+            <div class="flex items-center gap-2">
+              <button onclick="exportUsersToExcel()" class="px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600 transition">⬇ Export Excel</button>
+              <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
@@ -435,7 +445,6 @@
             </div>
           </div>
 
-          <!-- Pencarian & Filter di Panel Pengawas -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="searchProctorInput" oninput="renderProctorLists()" placeholder="🔍 Cari nama atau email peserta..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
             <select id="filterProctorSelect" onchange="renderProctorLists()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -552,7 +561,7 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-3">
+          <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-2.5">
             <h4 class="font-bold text-sm">Navigasi Soal</h4>
             <div id="examNavGrid" class="grid grid-cols-5 gap-2"></div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
@@ -561,6 +570,7 @@
               <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-slate-300 dark:bg-slate-600 inline-block"></i> Kosong</span>
             </div>
             <button onclick="jumpToUnanswered()" class="w-full py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">↦ Lompat ke Belum Dijawab</button>
+            <button onclick="jumpToDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Lompat ke Ragu-ragu</button>
             <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D pilih opsi, ←/→ pindah soal.</p>
           </div>
         </div>
@@ -655,6 +665,24 @@
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
 
+    // Helper Format Waktu Firestore Timestamp
+    function formatTimestamp(ts) {
+      if (!ts) return "-";
+      try {
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        return d.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      } catch (_) { return "-"; }
+    }
+
+    // Generate Token Acak 6 Karakter
+    window.generateRandomToken = () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let token = "";
+      for (let i = 0; i < 6; i++) token += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById("setExamToken").value = token;
+      showToast(`Token acak dibuat: ${token} (klik Simpan untuk menerapkan)`);
+    };
+
     // Beep halus menggunakan Web Audio API saat waktu sisa < 5 menit
     function playWarningBeep() {
       try {
@@ -671,14 +699,12 @@
       } catch (_) {}
     }
 
-    // Reset Input Jadwal
     window.resetScheduleInputs = () => {
       document.getElementById("setExamStart").value = "";
       document.getElementById("setExamEnd").value = "";
       showToast("Jadwal dikosongkan. Klik Simpan Pengaturan untuk menerapkan.");
     };
 
-    // Peringatan jika peserta tidak sengaja menutup/refresh tab saat ujian berlangsung
     window.addEventListener("beforeunload", (e) => {
       if (isExamActive) {
         e.preventDefault();
@@ -686,7 +712,6 @@
       }
     });
 
-    // Status Koneksi Online/Offline Real-Time
     const updateOnlineStatus = () => {
       const banner = document.getElementById("offlineBanner");
       if (banner) banner.classList.toggle("hidden", navigator.onLine);
@@ -698,7 +723,6 @@
     window.addEventListener("offline", updateOnlineStatus);
     updateOnlineStatus();
 
-    // Fullscreen Guard
     window.enterFullscreen = () => {
       const el = document.documentElement;
       if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
@@ -989,7 +1013,7 @@
       }
     });
 
-    // Bank Soal (Tambah, Edit, Duplikat, Multi-Delete, Hapus, Hapus Semua, Gambar, Filter Mapel)
+    // Bank Soal
     function updateBulkDeleteButton() {
       const btn = document.getElementById("btnDeleteSelected");
       if (!btn) return;
@@ -1138,6 +1162,8 @@
       const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
       const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
       const filtered = allQuestionsCache.filter(d => (filterSub === "ALL" || (d.subject || "Umum") === filterSub) && (!search || (d.text || "").toLowerCase().includes(search)));
+      const cntEl = document.getElementById("questionFilterCount");
+      if (cntEl) cntEl.textContent = `Menampilkan ${filtered.length} dari ${allQuestionsCache.length} soal`;
       updateBulkDeleteButton();
       if (filtered.length === 0) { list.innerHTML = `<p class="text-slate-500">Tidak ada soal yang cocok.</p>`; return; }
       list.innerHTML = "";
@@ -1229,7 +1255,7 @@
       finally { event.target.value = ""; }
     };
 
-    // Hasil, Analitik, Distribusi Nilai, KKM, Salin Rekap, Filter Lulus/Remedial/Tab & Export Excel
+    // Hasil & Analitik
     window.copyResultsSummary = async () => {
       if (cachedResults.length === 0) return showToast("Belum ada data nilai untuk disalin.", true);
       const kkm = Number(examSettings.kkm ?? 75);
@@ -1319,7 +1345,7 @@
 
     window.loadResults = async () => {
       const tbody = document.getElementById("resultsTableBody");
-      tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
         cachedResults = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1344,7 +1370,7 @@
         renderScoreDistribution();
         renderResultsTable();
         renderItemAnalysis();
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-rose-500">${err.message}</td></tr>`; }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-rose-500">${err.message}</td></tr>`; }
     };
 
     window.renderResultsTable = () => {
@@ -1373,7 +1399,7 @@
       else if (sortMode === "name_asc") list.sort((a, b) => (a.userName || "").localeCompare(b.userName || ""));
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Tidak ada data nilai yang cocok.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-slate-500">Tidak ada data nilai yang cocok.</td></tr>`;
         return;
       }
 
@@ -1390,6 +1416,7 @@
             <td class="py-3 pr-4 font-extrabold text-royal">${score}</td>
             <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${passed ? 'bg-emeraldok/15 text-emeraldok' : 'bg-rose-500/15 text-rose-500'}">${passed ? 'Lulus' : 'Remedial'}</span></td>
             <td class="py-3 pr-4 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">${ts}x</td>
+            <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${formatTimestamp(r.submittedAt)}</td>
             <td class="py-3 flex items-center gap-2">
               <button onclick="openReviewModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Detail</button>
               <button onclick="deleteResult('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
@@ -1450,7 +1477,8 @@
         return {
           No: i + 1, NamaPeserta: r.userName || "-", Email: r.userEmail || "-",
           Benar: r.correct ?? 0, TotalSoal: r.total ?? 0, Skor: score, KKM: kkm,
-          Keterangan: score >= kkm ? "Lulus" : "Remedial", PindahTab: r.tabSwitches ?? 0, Status: r.status || "Selesai"
+          Keterangan: score >= kkm ? "Lulus" : "Remedial", PindahTab: r.tabSwitches ?? 0,
+          WaktuSelesai: formatTimestamp(r.submittedAt), Status: r.status || "Selesai"
         };
       });
       const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new();
@@ -1458,7 +1486,17 @@
       showToast("File Rekap_Nilai_NOVA_CBT.xlsx berhasil diunduh!");
     };
 
-    // Manajemen Pengguna (Super Admin) dengan Pencarian & Filter Role
+    // Manajemen Pengguna (Super Admin)
+    window.exportUsersToExcel = () => {
+      if (allUsersCache.length === 0) return showToast("Belum ada data pengguna untuk diekspor.", true);
+      const exportData = allUsersCache.map((u, i) => ({
+        No: i + 1, NamaLengkap: u.fullName || "-", Email: u.email || "-", Role: u.role || "peserta"
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "DaftarPengguna"); XLSX.writeFile(wb, "Daftar_Pengguna_NOVA_CBT.xlsx");
+      showToast("Daftar_Pengguna_NOVA_CBT.xlsx berhasil diunduh!");
+    };
+
     async function loadUsersCount() {
       try { document.getElementById("statTotalUsers").textContent = (await getDocs(collection(db, "users"))).size; } catch (_) {}
     }
@@ -1511,11 +1549,17 @@
     };
 
     window.changeUserRole = async (uid, newRole) => {
+      if (newRole === "super_admin") {
+        if (!confirm("PERINGATAN KEAMANAN: Yakin ingin memberikan akses penuh SUPER ADMIN kepada pengguna ini?")) {
+          renderUsersTable();
+          return;
+        }
+      }
       try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast(`Role berhasil diubah menjadi ${newRole}!`); loadUsers(); }
       catch (err) { showToast("Gagal mengubah role: " + err.message, true); }
     };
 
-    // Proctor View dengan Pencarian, Filter Pindah Tab, Catatan Pengawas, Force Reset & Auto-Refresh
+    // Proctor View
     window.toggleProctorAutoRefresh = () => {
       clearInterval(proctorRefreshInterval);
       if (document.getElementById("proctorAutoRefresh").checked) {
@@ -1618,7 +1662,7 @@
       });
     };
 
-    // Riwayat Ujian Peserta (dengan tombol Lihat Detail jika showScore aktif)
+    // Riwayat Ujian Peserta
     async function loadStudentHistory() {
       const box = document.getElementById("studentHistoryList");
       try {
@@ -1627,7 +1671,10 @@
         if (studentHistoryCache.length === 0) { box.innerHTML = `<p class="text-slate-500">Kamu belum menyelesaikan ujian apa pun.</p>`; return; }
         box.innerHTML = studentHistoryCache.map((r, idx) => `
           <div class="p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
-            <div><p class="font-bold text-sm">${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p><p class="text-xs text-slate-500">Benar: ${r.correct ?? 0} / ${r.total ?? 0}</p></div>
+            <div>
+              <p class="font-bold text-sm">${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p>
+              <p class="text-xs text-slate-500">Benar: ${r.correct ?? 0} / ${r.total ?? 0} • ${formatTimestamp(r.submittedAt)}</p>
+            </div>
             <div class="flex items-center gap-3">
               ${examSettings.showScore !== false ? `
                 <button onclick="openStudentReviewModal(${idx})" class="no-print px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Lihat Detail</button>
@@ -1787,6 +1834,14 @@
     window.jumpToUnanswered = () => {
       const idx = examQuestions.findIndex(q => !answers[q.id]);
       if (idx === -1) return showToast("Mantap! Semua soal sudah terjawab.");
+      currentIndex = idx;
+      saveExamSession();
+      renderQuestion();
+    };
+
+    window.jumpToDoubt = () => {
+      const idx = examQuestions.findIndex(q => doubts[q.id]);
+      if (idx === -1) return showToast("Tidak ada soal yang ditandai ragu-ragu.");
       currentIndex = idx;
       saveExamSession();
       renderQuestion();
