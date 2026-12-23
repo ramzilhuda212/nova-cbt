@@ -209,6 +209,9 @@
             </select>
           </div>
 
+          <!-- Ringkasan Jumlah Soal per Mata Pelajaran -->
+          <div id="subjectCountBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+
           <!-- Bulk Action Bar (Multi-Delete Soal) -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
             <label class="flex items-center gap-2 font-semibold cursor-pointer">
@@ -226,9 +229,12 @@
 
         <!-- Isi Tab Pengaturan Ujian -->
         <div id="adminTabSettings" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 max-w-2xl space-y-4">
-          <div>
-            <h3 class="font-bold text-lg">Pengaturan Paket Ujian</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, jadwal buka/tutup, batas percobaan, durasi, nilai KKM, token keamanan, pengumuman lobby, dan mode layar penuh.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-lg">Pengaturan Paket Ujian</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, jadwal, batas percobaan, durasi, KKM, token, pengumuman, dan mode layar penuh.</p>
+            </div>
+            <button type="button" onclick="copyExamLink()" class="px-3 py-1.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🔗 Salin Link Ujian</button>
           </div>
           <form id="examSettingsForm" class="space-y-4">
             <div>
@@ -315,6 +321,12 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Remedial</p>
               <h3 id="statFailCount" class="text-2xl font-extrabold text-amber-500 mt-1">0</h3>
             </div>
+          </div>
+
+          <!-- Top 3 Peringkat Terbaik -->
+          <div id="topLeaderboardBox" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-3">
+            <h3 class="font-bold text-lg">🏆 Top 3 Peringkat Terbaik</h3>
+            <div id="topLeaderboardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
           </div>
 
           <!-- Distribusi Rentang Nilai -->
@@ -456,6 +468,7 @@
             <div>
               <h2 class="text-xl font-extrabold">● Peserta Sedang Ujian (Live)</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, catatan pengawas, dan peringatan pindah tab.</p>
+              <p id="proctorLastUpdated" class="text-[11px] text-slate-400 mt-0.5">Update: -</p>
             </div>
             <div class="flex items-center gap-3">
               <button onclick="clearAllLiveSessions()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Reset Semua Live</button>
@@ -546,6 +559,7 @@
               <p id="autoSaveStatus" class="text-[11px] text-emeraldok font-medium mt-0.5">● Tersimpan otomatis</p>
             </div>
             <div class="flex items-center gap-2">
+              <button onclick="toggleNavPanel()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Sembunyikan/Tampilkan Navigasi">☰ Navigasi</button>
               <button onclick="changeFontSize(-2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perkecil Teks">A-</button>
               <button onclick="changeFontSize(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perbesar Teks">A+</button>
               <span id="integrityBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">⚠ Pindah Tab: 0</span>
@@ -566,8 +580,8 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div class="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5">
+        <div id="examLayoutGrid" class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div id="examQuestionCard" class="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5">
             <div>
               <span id="questionSubjectBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:text-cyan-300 uppercase mb-2">Umum</span>
               <div id="questionImageBox" class="hidden mb-3">
@@ -586,7 +600,7 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-2.5">
+          <div id="examNavPanel" class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-2.5">
             <div class="flex items-center justify-between">
               <h4 class="font-bold text-sm">Navigasi Soal</h4>
               <span id="navStatusSummary" class="text-[10px] font-semibold text-slate-400">Kosong: 0 • Ragu: 0</span>
@@ -647,6 +661,11 @@
         </div>
         <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
       </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="filterReviewDetails('ALL')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-royal hover:text-white transition">Semua</button>
+        <button type="button" onclick="filterReviewDetails('WRONG')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition">Hanya Salah</button>
+        <button type="button" onclick="filterReviewDetails('CORRECT')" class="px-3 py-1 rounded-lg bg-emeraldok/15 text-emeraldok text-xs font-bold hover:bg-emeraldok hover:text-white transition">Hanya Benar</button>
+      </div>
       <div id="reviewModalBody" class="space-y-3 text-sm"></div>
     </div>
   </div>
@@ -670,6 +689,7 @@
     let optionOrders = {};
     let cachedResults = [];
     let studentHistoryCache = [];
+    let activeReviewRecord = null;
     let examSettings = {
       title: "Ujian NOVA CBT",
       announcement: "",
@@ -704,7 +724,22 @@
       } catch (_) { return "-"; }
     }
 
-    // Live Image Preview di Modal Soal
+    // Toggle Navigasi Soal (Mode Fokus)
+    window.toggleNavPanel = () => {
+      const panel = document.getElementById("examNavPanel");
+      const qCard = document.getElementById("examQuestionCard");
+      const isHidden = panel.classList.toggle("hidden");
+      qCard.className = `${isHidden ? "lg:col-span-4" : "lg:col-span-3"} p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5`;
+    };
+
+    // Salin Link Ujian
+    window.copyExamLink = async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Link ujian berhasil disalin ke clipboard!");
+      } catch (_) { showToast("Gagal menyalin link.", true); }
+    };
+
     window.previewModalImage = (url) => {
       const img = document.getElementById("qImagePreview");
       if (!img) return;
@@ -1175,7 +1210,9 @@
     });
 
     window.deleteQuestion = async (id) => {
-      if (!confirm("Yakin ingin menghapus soal ini?")) return;
+      const q = allQuestionsCache.find(item => item.id === id);
+      const snippet = q?.text ? `"${q.text.slice(0, 60)}${q.text.length > 60 ? "..." : ""}"` : "soal ini";
+      if (!confirm(`Yakin ingin menghapus ${snippet}?`)) return;
       try {
         await deleteDoc(doc(db, "questions", id));
         selectedQuestionIds.delete(id);
@@ -1202,7 +1239,19 @@
       const snap = await getDocs(collection(db, "questions"));
       allQuestionsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById("statTotalQuestions").textContent = allQuestionsCache.length;
-      const subjects = [...new Set(allQuestionsCache.map(q => q.subject || "Umum"))].sort();
+
+      const subCounts = {};
+      allQuestionsCache.forEach(q => {
+        const s = q.subject || "Umum";
+        subCounts[s] = (subCounts[s] || 0) + 1;
+      });
+      const subjects = Object.keys(subCounts).sort();
+
+      const badgeBox = document.getElementById("subjectCountBadges");
+      if (badgeBox) {
+        badgeBox.innerHTML = subjects.map(s => `<span class="px-2.5 py-0.5 rounded-full bg-royal/10 text-royal font-semibold">${s}: ${subCounts[s]}</span>`).join("");
+      }
+
       const sel = document.getElementById("filterSubjectSelect");
       const prevVal = sel.value || "ALL";
       sel.innerHTML = `<option value="ALL">Semua Mata Pelajaran</option>`;
@@ -1309,6 +1358,31 @@
     };
 
     // Hasil & Analitik
+    function renderTopLeaderboard() {
+      const box = document.getElementById("topLeaderboardBox");
+      const grid = document.getElementById("topLeaderboardGrid");
+      if (!box || !grid) return;
+      if (cachedResults.length === 0) { box.classList.add("hidden"); return; }
+      const top3 = [...cachedResults].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3);
+      const medals = [
+        { icon: "🥇", cls: "bg-amber-500/15 border-amber-500/40 text-amber-500" },
+        { icon: "🥈", cls: "bg-slate-400/15 border-slate-400/40 text-slate-500 dark:text-slate-300" },
+        { icon: "🥉", cls: "bg-orange-500/15 border-orange-500/40 text-orange-500" }
+      ];
+      grid.innerHTML = top3.map((r, i) => `
+        <div class="p-4 rounded-xl border ${medals[i].cls} flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl">${medals[i].icon}</span>
+            <div class="truncate">
+              <p class="font-bold text-sm text-slate-900 dark:text-white truncate">${r.userName || r.userEmail}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Benar ${r.correct ?? 0}/${r.total ?? 0}</p>
+            </div>
+          </div>
+          <span class="text-2xl font-extrabold">${r.score ?? 0}</span>
+        </div>`).join("");
+      box.classList.remove("hidden");
+    }
+
     window.copyResultsSummary = async () => {
       if (cachedResults.length === 0) return showToast("Belum ada data nilai untuk disalin.", true);
       const kkm = Number(examSettings.kkm ?? 75);
@@ -1420,6 +1494,7 @@
           document.getElementById("statPassCount").textContent = "0";
           document.getElementById("statFailCount").textContent = "0";
         }
+        renderTopLeaderboard();
         renderScoreDistribution();
         renderResultsTable();
         renderItemAnalysis();
@@ -1478,28 +1553,41 @@
       });
     };
 
-    function showReviewFromObject(r) {
-      if (!r) return;
-      document.getElementById("reviewModalTitle").textContent = `Review: ${r.userName || r.userEmail}`;
-      document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (${r.correct ?? 0}/${r.total ?? 0} benar) • Pindah Tab: ${r.tabSwitches ?? 0}x`;
+    window.filterReviewDetails = (mode = "ALL") => {
       const body = document.getElementById("reviewModalBody");
-      const details = r.reviewDetails || [];
+      if (!activeReviewRecord) return;
+      const details = activeReviewRecord.reviewDetails || [];
       if (details.length === 0) {
         body.innerHTML = `<p class="text-slate-500 italic">Detail per soal belum tersedia untuk sesi ujian lama ini.</p>`;
-      } else {
-        body.innerHTML = details.map((d, idx) => `
-          <div class="p-3 rounded-xl border ${d.isCorrect ? 'bg-emeraldok/10 border-emeraldok/30' : 'bg-rose-500/10 border-rose-500/30'}">
-            <div class="flex items-start justify-between gap-2">
-              <p class="font-semibold text-xs sm:text-sm">${idx + 1}. ${d.text}</p>
-              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${d.isCorrect ? 'bg-emeraldok text-white' : 'bg-rose-500 text-white'}">${d.isCorrect ? 'Benar' : 'Salah'}</span>
-            </div>
-            <p class="text-xs mt-1.5 text-slate-600 dark:text-slate-300">
-              Jawaban: <strong class="${d.isCorrect ? 'text-emeraldok' : 'text-rose-500'}">${d.selected || '(Kosong)'}</strong>
-              • Kunci Benar: <strong class="text-emeraldok">${d.correctAnswer}</strong>
-            </p>
-          </div>
-        `).join("");
+        return;
       }
+      const filtered = details.filter(d =>
+        mode === "ALL" || (mode === "CORRECT" && d.isCorrect) || (mode === "WRONG" && !d.isCorrect)
+      );
+      if (filtered.length === 0) {
+        body.innerHTML = `<p class="text-slate-500 italic">Tidak ada soal pada kategori filter ini.</p>`;
+        return;
+      }
+      body.innerHTML = filtered.map((d, idx) => `
+        <div class="p-3 rounded-xl border ${d.isCorrect ? 'bg-emeraldok/10 border-emeraldok/30' : 'bg-rose-500/10 border-rose-500/30'}">
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-semibold text-xs sm:text-sm">${idx + 1}. ${d.text}</p>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${d.isCorrect ? 'bg-emeraldok text-white' : 'bg-rose-500 text-white'}">${d.isCorrect ? 'Benar' : 'Salah'}</span>
+          </div>
+          <p class="text-xs mt-1.5 text-slate-600 dark:text-slate-300">
+            Jawaban: <strong class="${d.isCorrect ? 'text-emeraldok' : 'text-rose-500'}">${d.selected || '(Kosong)'}</strong>
+            • Kunci Benar: <strong class="text-emeraldok">${d.correctAnswer}</strong>
+          </p>
+        </div>
+      `).join("");
+    };
+
+    function showReviewFromObject(r) {
+      if (!r) return;
+      activeReviewRecord = r;
+      document.getElementById("reviewModalTitle").textContent = `Review: ${r.userName || r.userEmail}`;
+      document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (${r.correct ?? 0}/${r.total ?? 0} benar) • Pindah Tab: ${r.tabSwitches ?? 0}x`;
+      filterReviewDetails("ALL");
       document.getElementById("reviewModal").classList.remove("hidden");
     }
 
@@ -1665,6 +1753,8 @@
         const snap = await getDocs(collection(db, "exam_attempts"));
         proctorDoneCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (_) { proctorDoneCache = []; }
+      const updEl = document.getElementById("proctorLastUpdated");
+      if (updEl) updEl.textContent = `Update: ${new Date().toLocaleTimeString("id-ID")}`;
       renderProctorLists();
     };
 
