@@ -112,7 +112,7 @@
   </div>
 
   <!-- ==================== POP-UP DAFTAR AKUN ==================== -->
-  <div id="registerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="registerModal" onclick="if(event.target===this) closeRegisterModal()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-carddark rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700/60 p-6 md:p-7">
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -238,14 +238,21 @@
               <option value="WITH_IMAGE">🖼 Hanya Soal Bergambar</option>
               <option value="TEXT_ONLY">📝 Hanya Teks Saja</option>
               <option value="SELECTED">☑ Hanya Soal Terpilih</option>
+              <option value="KEY_A">Kunci Jawaban: A</option>
+              <option value="KEY_B">Kunci Jawaban: B</option>
+              <option value="KEY_C">Kunci Jawaban: C</option>
+              <option value="KEY_D">Kunci Jawaban: D</option>
             </select>
             <button type="button" onclick="resetQuestionFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
           </div>
 
-          <!-- Ringkasan Jumlah Soal per Mata Pelajaran -->
-          <div id="subjectCountBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          <!-- Ringkasan Jumlah Soal per Mata Pelajaran & Sebaran Kunci -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="subjectCountBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            <div id="keyDistributionBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
 
-          <!-- Bulk Action Bar (Multi-Delete Soal) -->
+          <!-- Bulk Action Bar (Multi-Delete / Copy / Export Soal Terpilih) -->
           <div class="no-print flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
             <div class="flex items-center gap-3">
               <label class="flex items-center gap-2 font-semibold cursor-pointer">
@@ -254,7 +261,11 @@
               </label>
               <span id="selectedQuestionsBadge" class="hidden px-2 py-0.5 rounded-full bg-royal/15 text-royal font-bold text-[11px]">0 dipilih</span>
             </div>
-            <button id="btnDeleteSelected" onclick="deleteSelectedQuestions()" class="hidden px-3 py-1 rounded-lg bg-rose-500 text-white font-bold hover:bg-rose-600 transition">🗑 Hapus Terpilih (0)</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnCopySelected" onclick="copySelectedQuestions()" class="hidden px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-bold transition">📋 Salin Terpilih</button>
+              <button id="btnExportSelected" onclick="exportSelectedQuestionsToExcel()" class="hidden px-3 py-1 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 font-bold transition">⬇ Excel Terpilih</button>
+              <button id="btnDeleteSelected" onclick="deleteSelectedQuestions()" class="hidden px-3 py-1 rounded-lg bg-rose-500 text-white font-bold hover:bg-rose-600 transition">🗑 Hapus Terpilih (0)</button>
+            </div>
           </div>
 
           <p class="no-print text-[11px] text-slate-500 dark:text-slate-400">
@@ -425,6 +436,7 @@
                 <option value="time_asc">Urutkan: Paling Awal Mengumpulkan</option>
                 <option value="tab_desc">Urutkan: Pindah Tab Terbanyak</option>
                 <option value="name_asc">Urutkan: Nama (A-Z)</option>
+                <option value="name_desc">Urutkan: Nama (Z-A)</option>
               </select>
               <button type="button" onclick="resetResultFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
             </div>
@@ -709,7 +721,7 @@
               <button id="btnJumpUnanswered" onclick="jumpToUnanswered()" class="flex-1 py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-[11px] font-bold transition">↦ Belum Dijawab</button>
               <button onclick="jumpToLastUnanswered()" class="px-2.5 py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-[11px] font-bold transition" title="Soal terakhir yang belum dijawab">⇤</button>
             </div>
-            <button onclick="jumpToDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Lompat ke Ragu-ragu</button>
+            <button id="btnJumpDoubt" onclick="jumpToDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Lompat ke Ragu-ragu (0)</button>
             <button onclick="clearAllDoubts()" class="w-full py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset Semua Ragu-ragu</button>
             <button onclick="finishExam()" class="w-full py-2 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">✓ Selesai &amp; Kumpulkan</button>
             <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D, R ragu, ←/→, Home/End.</p>
@@ -721,7 +733,7 @@
   </div>
 
   <!-- MODAL PREVIEW SOAL CEPAT (ADMIN/GURU) -->
-  <div id="previewQuestionModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="previewQuestionModal" onclick="if(event.target===this) closePreviewModal()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xl bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 border border-slate-200 dark:border-slate-700/60 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
         <div>
@@ -743,13 +755,16 @@
   </div>
 
   <!-- MODAL TAMBAH / EDIT SOAL -->
-  <div id="questionModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div id="questionModal" onclick="if(event.target===this) closeQuestionModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <h3 id="questionModalTitle" class="font-extrabold text-lg">Tambah Soal ke Firestore</h3>
       <form id="addQuestionForm" class="space-y-3">
         <input id="qEditId" type="hidden" />
         <input id="qSubject" required placeholder="Mata Pelajaran (mis. Matematika)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-        <textarea id="qText" required rows="3" placeholder="Tulis pertanyaan di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+        <div>
+          <textarea id="qText" required rows="3" oninput="updateQuestionCharCounter(this.value)" placeholder="Tulis pertanyaan di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+          <p id="qTextCounter" class="text-[11px] text-slate-400 text-right mt-0.5">0 kata • 0 karakter</p>
+        </div>
         <div class="space-y-2">
           <div class="flex gap-2">
             <input id="qImageUrl" type="url" oninput="previewModalImage(this.value)" placeholder="URL Gambar Soal (Opsional, mis. https://...)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -777,15 +792,16 @@
   </div>
 
   <!-- MODAL DETAIL REVIEW JAWABAN (ADMIN & PESERTA) -->
-  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="reviewModal" onclick="if(event.target===this) closeReviewModal()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto border border-slate-200 dark:border-slate-700/60 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
         <div>
           <h3 id="reviewModalTitle" class="font-extrabold text-lg">Detail Jawaban Peserta</h3>
           <p id="reviewModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
-        <div class="flex items-center gap-2 no-print">
-          <button type="button" onclick="window.print()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak</button>
+        <div class="flex items-center gap-1.5 no-print">
+          <button type="button" onclick="copyReviewSummary()" class="px-2.5 py-1 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin</button>
+          <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak</button>
           <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
         </div>
       </div>
@@ -855,6 +871,14 @@
     let warnedFiveMin = false;
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
+
+    window.updateQuestionCharCounter = (val = "") => {
+      const el = document.getElementById("qTextCounter");
+      if (!el) return;
+      const trimmed = val.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      el.textContent = `${words} kata • ${val.length} karakter`;
+    };
 
     window.clearInput = (id, callback) => {
       const el = document.getElementById(id);
@@ -941,6 +965,25 @@
       const el = document.getElementById("reviewSearchInput");
       if (el) el.value = "";
       filterReviewDetails("ALL");
+    };
+
+    window.copyReviewSummary = async () => {
+      if (!activeReviewRecord) return;
+      const r = activeReviewRecord;
+      const kkm = Number(examSettings.kkm ?? 75);
+      const passed = Number(r.score ?? 0) >= kkm;
+      const text = [
+        `📋 *HASIL UJIAN: ${r.examTitle || examSettings.title || "NOVA CBT"}*`,
+        `Nama: ${r.userName || "-"} (${r.userEmail || "-"})`,
+        `Skor: *${r.score ?? 0}* (${r.correct ?? 0}/${r.total ?? 0} benar)`,
+        `Status: ${passed ? "LULUS" : "REMEDIAL"} (KKM: ${kkm})`,
+        `Pindah Tab: ${r.tabSwitches ?? 0}x`,
+        `Selesai: ${formatTimestamp(r.submittedAt)}`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Ringkasan hasil peserta berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin ringkasan.", true); }
     };
 
     window.copyText = async (txt, label = "Teks") => {
@@ -1089,23 +1132,35 @@
     };
 
     window.copyAllFilteredQuestions = async () => {
-      const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
-      const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
-      const filtered = allQuestionsCache.filter(d => {
-        const matchSub = filterSub === "ALL" ||
-          (filterSub === "WITH_IMAGE" && !!(d.imageUrl || "").trim()) ||
-          (filterSub === "TEXT_ONLY" && !(d.imageUrl || "").trim()) ||
-          (filterSub === "SELECTED" && selectedQuestionIds.has(d.id)) ||
-          (d.subject || "Umum") === filterSub;
-        const haystack = [d.subject, d.text, d.options?.A, d.options?.B, d.options?.C, d.options?.D].join(" ").toLowerCase();
-        return matchSub && (!search || haystack.includes(search));
-      });
+      const filtered = getFilteredQuestions();
       if (filtered.length === 0) return showToast("Tidak ada soal untuk disalin.", true);
       const formatted = filtered.map((q, i) => `${i + 1}. [${q.subject || "Umum"}] ${q.text || ""}\nA. ${q.options?.A || "-"}\nB. ${q.options?.B || "-"}\nC. ${q.options?.C || "-"}\nD. ${q.options?.D || "-"}\nKunci: ${q.answer || "-"}`).join("\n\n");
       try {
         await navigator.clipboard.writeText(formatted);
         showToast(`${filtered.length} soal berhasil disalin ke clipboard!`);
       } catch (_) { showToast("Gagal menyalin semua soal.", true); }
+    };
+
+    window.copySelectedQuestions = async () => {
+      const list = allQuestionsCache.filter(q => selectedQuestionIds.has(q.id));
+      if (list.length === 0) return showToast("Belum ada soal terpilih.", true);
+      const formatted = list.map((q, i) => `${i + 1}. [${q.subject || "Umum"}] ${q.text || ""}\nA. ${q.options?.A || "-"}\nB. ${q.options?.B || "-"}\nC. ${q.options?.C || "-"}\nD. ${q.options?.D || "-"}\nKunci: ${q.answer || "-"}`).join("\n\n");
+      try {
+        await navigator.clipboard.writeText(formatted);
+        showToast(`${list.length} soal terpilih berhasil disalin!`);
+      } catch (_) { showToast("Gagal menyalin soal terpilih.", true); }
+    };
+
+    window.exportSelectedQuestionsToExcel = () => {
+      const list = allQuestionsCache.filter(q => selectedQuestionIds.has(q.id));
+      if (list.length === 0) return showToast("Belum ada soal terpilih.", true);
+      const exportData = list.map(q => ({
+        MataPelajaran: q.subject || "Umum", Pertanyaan: q.text || "", GambarURL: q.imageUrl || "",
+        OpsiA: q.options?.A || "", OpsiB: q.options?.B || "", OpsiC: q.options?.C || "", OpsiD: q.options?.D || "", Kunci: q.answer || "A"
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "SoalTerpilih"); XLSX.writeFile(wb, "Soal_Terpilih_NOVA_CBT.xlsx");
+      showToast(`${list.length} soal terpilih berhasil diunduh ke Excel!`);
     };
 
     window.copyQuestionsAsJson = async () => {
@@ -1667,15 +1722,38 @@
       }
     });
 
+    // Helper Filter Soal
+    function getFilteredQuestions() {
+      const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
+      const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
+      return allQuestionsCache.filter(d => {
+        const matchSub = filterSub === "ALL" ||
+          (filterSub === "WITH_IMAGE" && !!(d.imageUrl || "").trim()) ||
+          (filterSub === "TEXT_ONLY" && !(d.imageUrl || "").trim()) ||
+          (filterSub === "SELECTED" && selectedQuestionIds.has(d.id)) ||
+          (filterSub === "KEY_A" && d.answer === "A") ||
+          (filterSub === "KEY_B" && d.answer === "B") ||
+          (filterSub === "KEY_C" && d.answer === "C") ||
+          (filterSub === "KEY_D" && d.answer === "D") ||
+          (d.subject || "Umum") === filterSub;
+        const haystack = [d.subject, d.text, d.options?.A, d.options?.B, d.options?.C, d.options?.D].join(" ").toLowerCase();
+        return matchSub && (!search || haystack.includes(search));
+      });
+    }
+
     // Bank Soal
     function updateBulkDeleteButton() {
-      const btn = document.getElementById("btnDeleteSelected");
+      const btnDel = document.getElementById("btnDeleteSelected");
+      const btnCopy = document.getElementById("btnCopySelected");
+      const btnExp = document.getElementById("btnExportSelected");
       const badge = document.getElementById("selectedQuestionsBadge");
       const count = selectedQuestionIds.size;
-      if (btn) {
-        btn.textContent = `🗑 Hapus Terpilih (${count})`;
-        btn.classList.toggle("hidden", count === 0);
+      if (btnDel) {
+        btnDel.textContent = `🗑 Hapus Terpilih (${count})`;
+        btnDel.classList.toggle("hidden", count === 0);
       }
+      if (btnCopy) btnCopy.classList.toggle("hidden", count === 0);
+      if (btnExp) btnExp.classList.toggle("hidden", count === 0);
       if (badge) {
         badge.textContent = `${count} dipilih`;
         badge.classList.toggle("hidden", count === 0);
@@ -1689,18 +1767,7 @@
     };
 
     window.toggleSelectAllQuestions = (checked) => {
-      const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
-      const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
-      const filtered = allQuestionsCache.filter(d => {
-        const matchSub = filterSub === "ALL" ||
-          (filterSub === "WITH_IMAGE" && !!(d.imageUrl || "").trim()) ||
-          (filterSub === "TEXT_ONLY" && !(d.imageUrl || "").trim()) ||
-          (filterSub === "SELECTED" && selectedQuestionIds.has(d.id)) ||
-          (d.subject || "Umum") === filterSub;
-        const haystack = [d.subject, d.text, d.options?.A, d.options?.B, d.options?.C, d.options?.D].join(" ").toLowerCase();
-        return matchSub && (!search || haystack.includes(search));
-      });
-      filtered.forEach(q => {
+      getFilteredQuestions().forEach(q => {
         if (checked) selectedQuestionIds.add(q.id);
         else selectedQuestionIds.delete(q.id);
       });
@@ -1725,6 +1792,7 @@
     window.openQuestionModal = () => {
       document.getElementById("qEditId").value = "";
       document.getElementById("addQuestionForm").reset();
+      updateQuestionCharCounter("");
       previewModalImage("");
       document.getElementById("questionModalTitle").textContent = "Tambah Soal ke Firestore";
       document.getElementById("qSubmitBtn").textContent = "Simpan Soal";
@@ -1737,6 +1805,7 @@
       document.getElementById("qEditId").value = q.id;
       document.getElementById("qSubject").value = q.subject || "";
       document.getElementById("qText").value = q.text || "";
+      updateQuestionCharCounter(q.text || "");
       document.getElementById("qImageUrl").value = q.imageUrl || "";
       previewModalImage(q.imageUrl || "");
       document.getElementById("qOptA").value = q.options?.A || "";
@@ -1794,7 +1863,7 @@
       try {
         if (editId) { await updateDoc(doc(db, "questions", editId), payload); showToast("Soal berhasil diperbarui!"); }
         else { await addDoc(collection(db, "questions"), { ...payload, createdBy: currentUser.uid, createdAt: serverTimestamp() }); showToast("Soal berhasil disimpan ke Firestore!"); }
-        e.target.reset(); previewModalImage(""); closeQuestionModal(); loadQuestions();
+        e.target.reset(); updateQuestionCharCounter(""); previewModalImage(""); closeQuestionModal(); loadQuestions();
       } catch (err) { showToast("Gagal simpan soal: " + err.message, true); }
     });
 
@@ -1835,15 +1904,21 @@
       if (imgMeta) imgMeta.textContent = `${withImg} soal bergambar • ${allQuestionsCache.length - withImg} teks saja`;
 
       const subCounts = {};
+      const keyCounts = { A: 0, B: 0, C: 0, D: 0 };
       allQuestionsCache.forEach(q => {
         const s = q.subject || "Umum";
         subCounts[s] = (subCounts[s] || 0) + 1;
+        if (keyCounts[q.answer] !== undefined) keyCounts[q.answer]++;
       });
       const subjects = Object.keys(subCounts).sort();
 
       const badgeBox = document.getElementById("subjectCountBadges");
       if (badgeBox) {
         badgeBox.innerHTML = subjects.map(s => `<span class="px-2.5 py-0.5 rounded-full bg-royal/10 text-royal font-semibold">${s}: ${subCounts[s]}</span>`).join("");
+      }
+      const keyBox = document.getElementById("keyDistributionBadges");
+      if (keyBox) {
+        keyBox.innerHTML = ["A", "B", "C", "D"].map(k => `<span class="px-2 py-0.5 rounded-full bg-emeraldok/10 text-emeraldok font-bold">${k}: ${keyCounts[k]}</span>`).join("");
       }
 
       const sel = document.getElementById("filterSubjectSelect");
@@ -1852,24 +1927,18 @@
         <option value="ALL">Semua Mata Pelajaran</option>
         <option value="WITH_IMAGE" ${prevVal === "WITH_IMAGE" ? "selected" : ""}>🖼 Hanya Soal Bergambar</option>
         <option value="TEXT_ONLY" ${prevVal === "TEXT_ONLY" ? "selected" : ""}>📝 Hanya Teks Saja</option>
-        <option value="SELECTED" ${prevVal === "SELECTED" ? "selected" : ""}>☑ Hanya Soal Terpilih</option>`;
+        <option value="SELECTED" ${prevVal === "SELECTED" ? "selected" : ""}>☑ Hanya Soal Terpilih</option>
+        <option value="KEY_A" ${prevVal === "KEY_A" ? "selected" : ""}>Kunci Jawaban: A</option>
+        <option value="KEY_B" ${prevVal === "KEY_B" ? "selected" : ""}>Kunci Jawaban: B</option>
+        <option value="KEY_C" ${prevVal === "KEY_C" ? "selected" : ""}>Kunci Jawaban: C</option>
+        <option value="KEY_D" ${prevVal === "KEY_D" ? "selected" : ""}>Kunci Jawaban: D</option>`;
       subjects.forEach(s => { sel.innerHTML += `<option value="${s}" ${s === prevVal ? "selected" : ""}>${s}</option>`; });
       renderQuestionsList();
     };
 
     window.renderQuestionsList = () => {
       const list = document.getElementById("questionList");
-      const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
-      const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
-      const filtered = allQuestionsCache.filter(d => {
-        const matchSub = filterSub === "ALL" ||
-          (filterSub === "WITH_IMAGE" && !!(d.imageUrl || "").trim()) ||
-          (filterSub === "TEXT_ONLY" && !(d.imageUrl || "").trim()) ||
-          (filterSub === "SELECTED" && selectedQuestionIds.has(d.id)) ||
-          (d.subject || "Umum") === filterSub;
-        const haystack = [d.subject, d.text, d.options?.A, d.options?.B, d.options?.C, d.options?.D].join(" ").toLowerCase();
-        return matchSub && (!search || haystack.includes(search));
-      });
+      const filtered = getFilteredQuestions();
       const cntEl = document.getElementById("questionFilterCount");
       if (cntEl) cntEl.textContent = `Menampilkan ${filtered.length} dari ${allQuestionsCache.length} soal`;
       updateBulkDeleteButton();
@@ -2173,6 +2242,7 @@
       else if (sortMode === "time_asc") list.sort((a, b) => toMillis(a.submittedAt) - toMillis(b.submittedAt));
       else if (sortMode === "tab_desc") list.sort((a, b) => (b.tabSwitches ?? 0) - (a.tabSwitches ?? 0));
       else if (sortMode === "name_asc") list.sort((a, b) => (a.userName || "").localeCompare(b.userName || ""));
+      else if (sortMode === "name_desc") list.sort((a, b) => (b.userName || "").localeCompare(a.userName || ""));
 
       if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-slate-500">Tidak ada data nilai yang cocok.</td></tr>`;
@@ -2515,11 +2585,16 @@
       box.innerHTML = "";
       doneList.forEach((data) => {
         const ts = data.tabSwitches ?? 0;
+        const pct = data.total ? Math.round(((data.correct ?? 0) / data.total) * 100) : 0;
         box.innerHTML += `
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
             <p class="font-bold text-sm">${data.userName || data.userEmail}</p>
-            <p class="text-xs text-emeraldok mt-1">Status: ${data.status || "Selesai"} • Skor: ${data.score ?? "-"}</p>
-            <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
+            <p class="text-xs text-emeraldok">Status: ${data.status || "Selesai"} • Skor: <strong>${data.score ?? "-"}</strong> (${data.correct ?? 0}/${data.total ?? 0})</p>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full bg-emeraldok" style="width:${pct}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-400">Selesai: ${formatTimestamp(data.submittedAt)}</p>
+            <p class="text-xs ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
           </div>`;
       });
     };
@@ -2677,6 +2752,8 @@
       if (sumEl) sumEl.textContent = `Kosong: ${unansweredCount} • Ragu: ${doubtCount}`;
       const btnTop = document.getElementById("btnFinishTop");
       if (btnTop) btnTop.textContent = `Selesai (${answeredCount}/${examQuestions.length})`;
+      const btnDoubt = document.getElementById("btnJumpDoubt");
+      if (btnDoubt) btnDoubt.textContent = `? Lompat ke Ragu-ragu (${doubtCount})`;
       const btnJump = document.getElementById("btnJumpUnanswered");
       if (btnJump) {
         if (unansweredCount === 0 && examQuestions.length > 0) {
