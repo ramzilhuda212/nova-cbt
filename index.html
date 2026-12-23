@@ -136,14 +136,15 @@
 
       <!-- PANEL ADMIN / GURU / SUPER ADMIN -->
       <section id="panelAdmin" class="hidden space-y-6">
+        <!-- Kartu Statistik -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Total Soal di Firestore</p>
             <h2 id="statTotalQuestions" class="text-3xl font-extrabold mt-1 text-royal">0</h2>
           </div>
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Status Database</p>
-            <h2 class="text-xl font-bold mt-2 text-emeraldok">● Terhubung Cloud</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Pengguna Terdaftar</p>
+            <h2 id="statTotalUsers" class="text-3xl font-extrabold mt-1 text-cyanaccent">-</h2>
           </div>
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat</p>
@@ -151,12 +152,45 @@
           </div>
         </div>
 
-        <div class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+        <!-- Tab Menu Admin -->
+        <div class="flex flex-wrap gap-2">
+          <button id="btnTabQuestions" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow">📚 Bank Soal</button>
+          <button id="btnTabUsers" onclick="switchAdminTab('users')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">👥 Manajemen Pengguna & Role</button>
+        </div>
+
+        <!-- Isi Tab Bank Soal -->
+        <div id="adminTabQuestions" class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
             <button onclick="loadQuestions()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
           </div>
           <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal Baru".</div>
+        </div>
+
+        <!-- Isi Tab Manajemen Pengguna (Super Admin) -->
+        <div id="adminTabUsers" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-lg">Manajemen Pengguna & Hak Akses</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ubah peran pengguna menjadi Guru, Pengawas, atau Super Admin.</p>
+            </div>
+            <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="py-3 pr-4">Nama Lengkap</th>
+                  <th class="py-3 pr-4">Email</th>
+                  <th class="py-3 pr-4">Role Saat Ini</th>
+                  <th class="py-3">Ubah Role</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                <tr><td colspan="4" class="py-4 text-slate-500">Memuat daftar pengguna...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -254,7 +288,7 @@
     import { db } from "./firebase-config.js";
     import { registerUser, loginUser, loginWithGoogle, resetPassword, logoutUser, watchAuth } from "./auth.js";
     import {
-      collection, addDoc, getDocs, serverTimestamp, doc, setDoc
+      collection, addDoc, getDocs, deleteDoc, updateDoc, serverTimestamp, doc, setDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     let currentUser = null;
@@ -277,6 +311,20 @@
     window.toggleTheme = () => document.documentElement.classList.toggle("dark");
     window.openRegisterModal = () => document.getElementById("registerModal").classList.remove("hidden");
     window.closeRegisterModal = () => document.getElementById("registerModal").classList.add("hidden");
+
+    // Tab Admin
+    window.switchAdminTab = (tab) => {
+      const isQ = tab === "questions";
+      document.getElementById("adminTabQuestions").classList.toggle("hidden", !isQ);
+      document.getElementById("adminTabUsers").classList.toggle("hidden", isQ);
+      document.getElementById("btnTabQuestions").className = isQ
+        ? "px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow"
+        : "px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+      document.getElementById("btnTabUsers").className = !isQ
+        ? "px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow"
+        : "px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+      if (!isQ) loadUsers();
+    };
 
     // Auth Events
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -344,7 +392,10 @@
 
       if (currentProfile.role === "super_admin" || currentProfile.role === "guru") {
         document.getElementById("panelAdmin").classList.remove("hidden");
+        const isSuperAdmin = currentProfile.role === "super_admin";
+        document.getElementById("btnTabUsers").classList.toggle("hidden", !isSuperAdmin);
         loadQuestions();
+        loadUsersCount();
       } else if (currentProfile.role === "pengawas") {
         document.getElementById("panelProctor").classList.remove("hidden");
         loadProctorView();
@@ -382,6 +433,15 @@
       } catch (err) { showToast("Gagal simpan soal: " + err.message, true); }
     });
 
+    window.deleteQuestion = async (id) => {
+      if (!confirm("Yakin ingin menghapus soal ini?")) return;
+      try {
+        await deleteDoc(doc(db, "questions", id));
+        showToast("Soal berhasil dihapus.");
+        loadQuestions();
+      } catch (err) { showToast("Gagal hapus soal: " + err.message, true); }
+    };
+
     window.loadQuestions = async () => {
       const snap = await getDocs(collection(db, "questions"));
       document.getElementById("statTotalQuestions").textContent = snap.size;
@@ -394,12 +454,69 @@
       snap.forEach((docSnap) => {
         const d = docSnap.data();
         list.innerHTML += `
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <span class="text-xs font-bold text-royal">${d.subject}</span>
-            <p class="font-medium mt-1">${d.text}</p>
-            <p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-royal">${d.subject}</span>
+              <p class="font-medium mt-1">${d.text}</p>
+              <p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p>
+            </div>
+            <button onclick="deleteQuestion('${docSnap.id}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
           </div>`;
       });
+    };
+
+    // Manajemen Pengguna (Super Admin)
+    async function loadUsersCount() {
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        document.getElementById("statTotalUsers").textContent = snap.size;
+      } catch (_) {}
+    }
+
+    window.loadUsers = async () => {
+      const tbody = document.getElementById("userTableBody");
+      tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-slate-500">Memuat daftar pengguna...</td></tr>`;
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        document.getElementById("statTotalUsers").textContent = snap.size;
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-slate-500">Belum ada pengguna.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const u = docSnap.data();
+          const role = u.role || "peserta";
+          tbody.innerHTML += `
+            <tr>
+              <td class="py-3 pr-4 font-semibold">${u.fullName || "-"}</td>
+              <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${u.email || "-"}</td>
+              <td class="py-3 pr-4">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:text-cyan-300 uppercase">${role}</span>
+              </td>
+              <td class="py-3">
+                <select onchange="changeUserRole('${docSnap.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold outline-none">
+                  <option value="peserta" ${role === 'peserta' ? 'selected' : ''}>Peserta Ujian</option>
+                  <option value="guru" ${role === 'guru' ? 'selected' : ''}>Admin / Guru</option>
+                  <option value="pengawas" ${role === 'pengawas' ? 'selected' : ''}>Pengawas Ujian</option>
+                  <option value="super_admin" ${role === 'super_admin' ? 'selected' : ''}>Super Admin</option>
+                </select>
+              </td>
+            </tr>`;
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-rose-500">Gagal memuat pengguna: ${err.message}</td></tr>`;
+      }
+    };
+
+    window.changeUserRole = async (uid, newRole) => {
+      try {
+        await updateDoc(doc(db, "users", uid), { role: newRole });
+        showToast(`Role berhasil diubah menjadi ${newRole}!`);
+        loadUsers();
+      } catch (err) {
+        showToast("Gagal mengubah role: " + err.message, true);
+      }
     };
 
     // Proctor View
