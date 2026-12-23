@@ -30,12 +30,17 @@
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .hidden { display: none !important; }
     @media print {
-      header, #btnStartExam, #examLobbyInfo, #recoveryBanner, .no-print { display: none !important; }
+      header, #btnStartExam, #examLobbyInfo, #recoveryBanner, #offlineBanner, .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-navy dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- OFFLINE BANNER -->
+  <div id="offlineBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-rose-600 text-white text-center text-xs font-bold py-2 shadow-lg">
+    ⚠ Koneksi internet terputus (OFFLINE). Jawabanmu tetap tersimpan otomatis di perangkat ini!
+  </div>
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-medium text-sm text-white bg-royal"></div>
@@ -174,7 +179,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="exportQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">⬇ Backup Soal Excel</button>
+              <button onclick="exportQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">⬇ Backup Excel</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">
                 ⬆ Import Excel (.xlsx/.csv)
                 <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importQuestionsFromExcel(event)" />
@@ -183,6 +188,7 @@
                 ⬆ Import Word (.docx)
                 <input id="wordImportInput" type="file" accept=".docx" class="hidden" onchange="importQuestionsFromWord(event)" />
               </label>
+              <button onclick="clearAllQuestions()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">🗑 Hapus Semua</button>
               <button onclick="loadQuestions()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
             </div>
           </div>
@@ -223,7 +229,7 @@
             </div>
             <label class="flex items-center gap-2 text-sm cursor-pointer">
               <input id="setShowScore" type="checkbox" checked class="w-4 h-4 accent-royal" />
-              <span>Tampilkan skor & riwayat nilai kepada Peserta setelah selesai ujian</span>
+              <span>Tampilkan skor, riwayat nilai & detail jawaban kepada Peserta</span>
             </label>
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white text-sm font-bold transition">💾 Simpan Pengaturan Ujian</button>
           </form>
@@ -469,7 +475,7 @@
     </div>
   </div>
 
-  <!-- MODAL DETAIL REVIEW JAWABAN PESERTA -->
+  <!-- MODAL DETAIL REVIEW JAWABAN (ADMIN & PESERTA) -->
   <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto border border-slate-200 dark:border-slate-700/60 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
@@ -497,6 +503,7 @@
     let examQuestions = [];
     let optionOrders = {};
     let cachedResults = [];
+    let studentHistoryCache = [];
     let examSettings = { title: "Ujian NOVA CBT", durationMinutes: 30, token: "", showScore: true };
     let currentIndex = 0;
     let answers = {};
@@ -510,6 +517,18 @@
     let promptFontSize = 18;
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
+
+    // Status Koneksi Online/Offline Real-Time
+    const updateOnlineStatus = () => {
+      const banner = document.getElementById("offlineBanner");
+      if (banner) banner.classList.toggle("hidden", navigator.onLine);
+    };
+    window.addEventListener("online", () => {
+      updateOnlineStatus();
+      showToast("Koneksi internet kembali online!");
+    });
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
 
     window.changeFontSize = (delta) => {
       promptFontSize = Math.min(28, Math.max(14, promptFontSize + delta));
@@ -734,7 +753,7 @@
       }
     });
 
-    // Bank Soal (Tambah, Edit, Hapus, Gambar, Filter Mapel)
+    // Bank Soal (Tambah, Edit, Hapus, Hapus Semua, Gambar, Filter Mapel)
     window.openQuestionModal = () => {
       document.getElementById("qEditId").value = "";
       document.getElementById("addQuestionForm").reset();
@@ -788,6 +807,17 @@
       if (!confirm("Yakin ingin menghapus soal ini?")) return;
       try { await deleteDoc(doc(db, "questions", id)); showToast("Soal berhasil dihapus."); loadQuestions(); }
       catch (err) { showToast("Gagal hapus soal: " + err.message, true); }
+    };
+
+    window.clearAllQuestions = async () => {
+      if (!confirm("PERINGATAN: Yakin ingin menghapus SEMUA soal di Bank Soal?")) return;
+      if (!confirm("Tindakan ini tidak dapat dibatalkan. Lanjutkan hapus semua soal?")) return;
+      try {
+        const snap = await getDocs(collection(db, "questions"));
+        for (const d of snap.docs) await deleteDoc(doc(db, "questions", d.id));
+        showToast("Semua soal berhasil dihapus.");
+        loadQuestions();
+      } catch (err) { showToast("Gagal menghapus semua soal: " + err.message, true); }
     };
 
     window.loadQuestions = async () => {
@@ -955,8 +985,7 @@
       });
     };
 
-    window.openReviewModal = (id) => {
-      const r = cachedResults.find(item => item.id === id);
+    function showReviewFromObject(r) {
       if (!r) return;
       document.getElementById("reviewModalTitle").textContent = `Review: ${r.userName || r.userEmail}`;
       document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (${r.correct ?? 0}/${r.total ?? 0} benar) • Pindah Tab: ${r.tabSwitches ?? 0}x`;
@@ -972,15 +1001,17 @@
               <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${d.isCorrect ? 'bg-emeraldok text-white' : 'bg-rose-500 text-white'}">${d.isCorrect ? 'Benar' : 'Salah'}</span>
             </div>
             <p class="text-xs mt-1.5 text-slate-600 dark:text-slate-300">
-              Jawaban Peserta: <strong class="${d.isCorrect ? 'text-emeraldok' : 'text-rose-500'}">${d.selected || '(Kosong)'}</strong>
+              Jawaban: <strong class="${d.isCorrect ? 'text-emeraldok' : 'text-rose-500'}">${d.selected || '(Kosong)'}</strong>
               • Kunci Benar: <strong class="text-emeraldok">${d.correctAnswer}</strong>
             </p>
           </div>
         `).join("");
       }
       document.getElementById("reviewModal").classList.remove("hidden");
-    };
+    }
 
+    window.openReviewModal = (id) => showReviewFromObject(cachedResults.find(item => item.id === id));
+    window.openStudentReviewModal = (idx) => showReviewFromObject(studentHistoryCache[idx]);
     window.closeReviewModal = () => document.getElementById("reviewModal").classList.add("hidden");
 
     window.deleteResult = async (id) => {
@@ -1112,17 +1143,22 @@
       });
     };
 
-    // Riwayat Ujian Peserta
+    // Riwayat Ujian Peserta (dengan tombol Lihat Detail jika showScore aktif)
     async function loadStudentHistory() {
       const box = document.getElementById("studentHistoryList");
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
-        const mine = snap.docs.map(d => d.data()).filter(r => r.userId === currentUser.uid);
-        if (mine.length === 0) { box.innerHTML = `<p class="text-slate-500">Kamu belum menyelesaikan ujian apa pun.</p>`; return; }
-        box.innerHTML = mine.map(r => `
-          <div class="p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        studentHistoryCache = snap.docs.map(d => d.data()).filter(r => r.userId === currentUser.uid);
+        if (studentHistoryCache.length === 0) { box.innerHTML = `<p class="text-slate-500">Kamu belum menyelesaikan ujian apa pun.</p>`; return; }
+        box.innerHTML = studentHistoryCache.map((r, idx) => `
+          <div class="p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
             <div><p class="font-bold text-sm">${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p><p class="text-xs text-slate-500">Benar: ${r.correct ?? 0} / ${r.total ?? 0}</p></div>
-            <div class="text-right">${examSettings.showScore !== false ? `<span class="text-xl font-extrabold text-royal">${r.score ?? 0}</span>` : `<span class="text-xs font-bold text-emeraldok">Terkumpul</span>`}</div>
+            <div class="flex items-center gap-3">
+              ${examSettings.showScore !== false ? `
+                <button onclick="openStudentReviewModal(${idx})" class="no-print px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Lihat Detail</button>
+                <span class="text-xl font-extrabold text-royal">${r.score ?? 0}</span>
+              ` : `<span class="text-xs font-bold text-emeraldok">Terkumpul</span>`}
+            </div>
           </div>`).join("");
       } catch (err) { box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`; }
     }
