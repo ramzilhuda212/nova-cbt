@@ -186,7 +186,6 @@
             </div>
           </div>
 
-          <!-- Pencarian & Filter Mapel -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="searchQuestionInput" oninput="renderQuestionsList()" placeholder="🔍 Cari teks soal..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
             <select id="filterSubjectSelect" onchange="renderQuestionsList()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -200,7 +199,7 @@
           <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal", "Import Excel", atau "Import Word".</div>
         </div>
 
-        <!-- Isi Tab Pengaturan Ujian (Paket, Durasi, Token) -->
+        <!-- Isi Tab Pengaturan Ujian -->
         <div id="adminTabSettings" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 max-w-2xl space-y-4">
           <div>
             <h3 class="font-bold text-lg">Pengaturan Paket Ujian</h3>
@@ -256,8 +255,9 @@
                 <h3 class="font-bold text-lg">Rekap Hasil & Nilai Ujian</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Termasuk catatan pindah tab (<em>Integrity Monitor</em>) & export Excel (.xlsx).</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Nilai Excel</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Excel</button>
+                <button onclick="clearAllResults()" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">🗑 Kosongkan Semua</button>
                 <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
               </div>
             </div>
@@ -270,11 +270,12 @@
                     <th class="py-3 pr-4">Benar / Total</th>
                     <th class="py-3 pr-4">Skor</th>
                     <th class="py-3 pr-4">Pindah Tab</th>
-                    <th class="py-3">Status</th>
+                    <th class="py-3 pr-4">Status</th>
+                    <th class="py-3">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
-                  <tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
+                  <tr><td colspan="7" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -311,12 +312,18 @@
       <!-- PANEL PENGAWAS -->
       <section id="panelProctor" class="hidden space-y-6">
         <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold">● Peserta Sedang Ujian (Live)</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, dan peringatan pindah tab.</p>
             </div>
-            <button onclick="loadProctorView()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
+                <input id="proctorAutoRefresh" type="checkbox" onchange="toggleProctorAutoRefresh()" class="accent-royal" />
+                Auto-refresh 10d
+              </label>
+              <button onclick="loadProctorView()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+            </div>
           </div>
           <div id="proctorLiveList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Tidak ada peserta yang sedang ujian saat ini.</div>
@@ -352,12 +359,11 @@
           <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
             <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save & Recovery</strong>) di perangkat Anda.</li>
             <li>Urutan soal diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
+            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> untuk memilih jawaban & panah <strong>← / →</strong> untuk pindah soal.</li>
             <li>Jangan berpindah tab atau keluar dari halaman ujian; sistem mencatat aktivitas tersebut sebagai indikator untuk Pengawas.</li>
-            <li>Gunakan tombol <strong>Ragu-ragu</strong> untuk menandai soal yang ingin dicek ulang.</li>
           </ul>
         </div>
 
-        <!-- Riwayat Ujian Peserta -->
         <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-base">Riwayat Ujian Saya</h3>
@@ -375,7 +381,9 @@
             <h3 id="examProgressText" class="font-extrabold text-base">Soal 1 dari 1</h3>
             <p id="autoSaveStatus" class="text-[11px] text-emeraldok font-medium mt-0.5">● Tersimpan otomatis</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
+            <button onclick="changeFontSize(-2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perkecil Teks">A-</button>
+            <button onclick="changeFontSize(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perbesar Teks">A+</button>
             <span id="integrityBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">⚠ Pindah Tab: 0</span>
             <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
           </div>
@@ -384,7 +392,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5">
-            <div id="questionPrompt" class="text-base md:text-lg font-semibold leading-relaxed"></div>
+            <div id="questionPrompt" class="font-semibold leading-relaxed" style="font-size: 18px;"></div>
             <div id="questionOptions" class="space-y-2.5"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
               <button onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">← Sebelumnya</button>
@@ -396,6 +404,7 @@
           <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <h4 class="font-bold text-sm mb-3">Navigasi Soal</h4>
             <div id="examNavGrid" class="grid grid-cols-5 gap-2"></div>
+            <p class="text-[10px] text-slate-400 mt-4">Shortcut: A/B/C/D pilih opsi, ←/→ pindah soal.</p>
           </div>
         </div>
       </section>
@@ -450,16 +459,39 @@
     let isExamActive = false;
     let timerInterval = null;
     let heartbeatInterval = null;
+    let proctorRefreshInterval = null;
     let timeLeft = 1800;
+    let promptFontSize = 18;
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
+
+    window.changeFontSize = (delta) => {
+      promptFontSize = Math.min(28, Math.max(14, promptFontSize + delta));
+      const el = document.getElementById("questionPrompt");
+      if (el) el.style.fontSize = `${promptFontSize}px`;
+    };
+
+    // Keyboard shortcuts saat ujian aktif
+    document.addEventListener("keydown", (e) => {
+      if (!isExamActive || examQuestions.length === 0) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      const key = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(key)) {
+        const q = examQuestions[currentIndex];
+        answers[q.id] = key;
+        saveExamSession();
+        renderQuestion();
+      } else if (e.key === "ArrowRight") {
+        nextQuestion();
+      } else if (e.key === "ArrowLeft") {
+        prevQuestion();
+      }
+    });
 
     async function loadExamSettings() {
       try {
         const snap = await getDoc(doc(db, "settings", "active_exam"));
-        if (snap.exists()) {
-          examSettings = { ...examSettings, ...snap.data() };
-        }
+        if (snap.exists()) examSettings = { ...examSettings, ...snap.data() };
       } catch (_) {}
       const titleEl = document.getElementById("setExamTitle");
       if (titleEl) {
@@ -487,9 +519,7 @@
         await setDoc(doc(db, "settings", "active_exam"), payload);
         examSettings = { ...examSettings, ...payload };
         showToast("Pengaturan ujian berhasil disimpan!");
-      } catch (err) {
-        showToast("Gagal simpan pengaturan: " + err.message, true);
-      }
+      } catch (err) { showToast("Gagal simpan pengaturan: " + err.message, true); }
     });
 
     function saveExamSession() {
@@ -511,10 +541,7 @@
           userEmail: currentUser.email,
           answeredCount: Object.keys(answers).length,
           totalQuestions: examQuestions.length,
-          timeLeft,
-          tabSwitches,
-          status: "Sedang Mengerjakan",
-          updatedAt: serverTimestamp()
+          timeLeft, tabSwitches, status: "Sedang Mengerjakan", updatedAt: serverTimestamp()
         });
       } catch (_) {}
     }
@@ -534,13 +561,8 @@
       const saved = key ? localStorage.getItem(key) : null;
       const banner = document.getElementById("recoveryBanner");
       const btn = document.getElementById("btnStartExam");
-      if (saved) {
-        banner.classList.remove("hidden");
-        btn.textContent = "Lanjutkan Ujian →";
-      } else {
-        banner.classList.add("hidden");
-        btn.textContent = "Mulai Ujian Sekarang →";
-      }
+      if (saved) { banner.classList.remove("hidden"); btn.textContent = "Lanjutkan Ujian →"; }
+      else { banner.classList.add("hidden"); btn.textContent = "Mulai Ujian Sekarang →"; }
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -598,23 +620,15 @@
     // Auth Events
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      try {
-        await loginUser(document.getElementById("loginEmail").value, document.getElementById("loginPassword").value);
-        showToast("Berhasil masuk!");
-      } catch (err) { showToast("Gagal login: " + err.message, true); }
+      try { await loginUser(document.getElementById("loginEmail").value, document.getElementById("loginPassword").value); showToast("Berhasil masuk!"); }
+      catch (err) { showToast("Gagal login: " + err.message, true); }
     });
 
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        await registerUser(
-          document.getElementById("regEmail").value,
-          document.getElementById("regPassword").value,
-          document.getElementById("regName").value
-        );
-        e.target.reset();
-        closeRegisterModal();
-        showToast("Akun berhasil dibuat!");
+        await registerUser(document.getElementById("regEmail").value, document.getElementById("regPassword").value, document.getElementById("regName").value);
+        e.target.reset(); closeRegisterModal(); showToast("Akun berhasil dibuat!");
       } catch (err) { showToast("Gagal daftar: " + err.message, true); }
     });
 
@@ -631,11 +645,8 @@
     };
 
     window.handleLogout = async () => {
-      clearInterval(timerInterval);
-      clearInterval(heartbeatInterval);
-      isExamActive = false;
-      await logoutUser();
-      showToast("Berhasil keluar.");
+      clearInterval(timerInterval); clearInterval(heartbeatInterval); clearInterval(proctorRefreshInterval);
+      isExamActive = false; await logoutUser(); showToast("Berhasil keluar.");
     };
 
     // Pantau Login
@@ -666,8 +677,7 @@
       if (currentProfile.role === "super_admin" || currentProfile.role === "guru") {
         document.getElementById("panelAdmin").classList.remove("hidden");
         document.getElementById("btnTabUsers").classList.toggle("hidden", currentProfile.role !== "super_admin");
-        loadQuestions();
-        loadUsersCount();
+        loadQuestions(); loadUsersCount();
       } else if (currentProfile.role === "pengawas") {
         document.getElementById("panelProctor").classList.remove("hidden");
         loadProctorView();
@@ -675,8 +685,7 @@
         document.getElementById("panelStudent").classList.remove("hidden");
         document.getElementById("studentCardName").textContent = currentProfile.fullName || "Peserta";
         document.getElementById("studentCardEmail").textContent = currentUser.email;
-        checkRecoveryBanner();
-        loadStudentHistory();
+        checkRecoveryBanner(); loadStudentHistory();
       }
     });
 
@@ -722,46 +731,27 @@
         answer: document.getElementById("qAnswer").value
       };
       try {
-        if (editId) {
-          await updateDoc(doc(db, "questions", editId), payload);
-          showToast("Soal berhasil diperbarui!");
-        } else {
-          await addDoc(collection(db, "questions"), {
-            ...payload,
-            createdBy: currentUser.uid,
-            createdAt: serverTimestamp()
-          });
-          showToast("Soal berhasil disimpan ke Firestore!");
-        }
-        e.target.reset();
-        closeQuestionModal();
-        loadQuestions();
+        if (editId) { await updateDoc(doc(db, "questions", editId), payload); showToast("Soal berhasil diperbarui!"); }
+        else { await addDoc(collection(db, "questions"), { ...payload, createdBy: currentUser.uid, createdAt: serverTimestamp() }); showToast("Soal berhasil disimpan ke Firestore!"); }
+        e.target.reset(); closeQuestionModal(); loadQuestions();
       } catch (err) { showToast("Gagal simpan soal: " + err.message, true); }
     });
 
     window.deleteQuestion = async (id) => {
       if (!confirm("Yakin ingin menghapus soal ini?")) return;
-      try {
-        await deleteDoc(doc(db, "questions", id));
-        showToast("Soal berhasil dihapus.");
-        loadQuestions();
-      } catch (err) { showToast("Gagal hapus soal: " + err.message, true); }
+      try { await deleteDoc(doc(db, "questions", id)); showToast("Soal berhasil dihapus."); loadQuestions(); }
+      catch (err) { showToast("Gagal hapus soal: " + err.message, true); }
     };
 
     window.loadQuestions = async () => {
       const snap = await getDocs(collection(db, "questions"));
       allQuestionsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById("statTotalQuestions").textContent = allQuestionsCache.length;
-
-      // Isi dropdown filter mapel
       const subjects = [...new Set(allQuestionsCache.map(q => q.subject || "Umum"))].sort();
       const sel = document.getElementById("filterSubjectSelect");
       const prevVal = sel.value || "ALL";
       sel.innerHTML = `<option value="ALL">Semua Mata Pelajaran</option>`;
-      subjects.forEach(s => {
-        sel.innerHTML += `<option value="${s}" ${s === prevVal ? "selected" : ""}>${s}</option>`;
-      });
-
+      subjects.forEach(s => { sel.innerHTML += `<option value="${s}" ${s === prevVal ? "selected" : ""}>${s}</option>`; });
       renderQuestionsList();
     };
 
@@ -769,27 +759,13 @@
       const list = document.getElementById("questionList");
       const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
       const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
-
-      const filtered = allQuestionsCache.filter(d => {
-        const matchSub = filterSub === "ALL" || (d.subject || "Umum") === filterSub;
-        const matchSearch = !search || (d.text || "").toLowerCase().includes(search);
-        return matchSub && matchSearch;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<p class="text-slate-500">Tidak ada soal yang cocok.</p>`;
-        return;
-      }
-
+      const filtered = allQuestionsCache.filter(d => (filterSub === "ALL" || (d.subject || "Umum") === filterSub) && (!search || (d.text || "").toLowerCase().includes(search)));
+      if (filtered.length === 0) { list.innerHTML = `<p class="text-slate-500">Tidak ada soal yang cocok.</p>`; return; }
       list.innerHTML = "";
       filtered.forEach((d) => {
         list.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold text-royal">${d.subject}</span>
-              <p class="font-medium mt-1">${d.text}</p>
-              <p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p>
-            </div>
+            <div><span class="text-xs font-bold text-royal">${d.subject}</span><p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
             <div class="flex items-center gap-2 shrink-0">
               <button onclick="editQuestion('${d.id}')" class="px-3 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Edit</button>
               <button onclick="deleteQuestion('${d.id}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
@@ -800,112 +776,70 @@
 
     // ==================== TEMPLATE & IMPORT EXCEL ====================
     window.downloadQuestionTemplate = () => {
-      const sample = [{
-        MataPelajaran: "Matematika",
-        Pertanyaan: "Berapakah hasil dari 12 + 8?",
-        OpsiA: "18", OpsiB: "20", OpsiC: "22", OpsiD: "24", Kunci: "B"
-      }];
-      const ws = XLSX.utils.json_to_sheet(sample);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "TemplateSoal");
-      XLSX.writeFile(wb, "Template_Soal_NOVA_CBT.xlsx");
+      const ws = XLSX.utils.json_to_sheet([{ MataPelajaran: "Matematika", Pertanyaan: "Berapakah hasil dari 12 + 8?", OpsiA: "18", OpsiB: "20", OpsiC: "22", OpsiD: "24", Kunci: "B" }]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "TemplateSoal"); XLSX.writeFile(wb, "Template_Soal_NOVA_CBT.xlsx");
       showToast("Template Excel berhasil diunduh!");
     };
 
     window.importQuestionsFromExcel = async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       try {
-        const data = await file.arrayBuffer();
-        const workbook = XLSX.read(data);
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        const wb = XLSX.read(await file.arrayBuffer());
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
         let count = 0;
         for (const r of rows) {
           if (!r.Pertanyaan) continue;
           await addDoc(collection(db, "questions"), {
-            subject: String(r.MataPelajaran || "Umum"),
-            text: String(r.Pertanyaan),
+            subject: String(r.MataPelajaran || "Umum"), text: String(r.Pertanyaan),
             options: { A: String(r.OpsiA ?? ""), B: String(r.OpsiB ?? ""), C: String(r.OpsiC ?? ""), D: String(r.OpsiD ?? "") },
-            answer: String(r.Kunci || "A").trim().toUpperCase(),
-            createdBy: currentUser.uid,
-            createdAt: serverTimestamp()
+            answer: String(r.Kunci || "A").trim().toUpperCase(), createdBy: currentUser.uid, createdAt: serverTimestamp()
           });
           count++;
         }
-        showToast(`${count} soal berhasil diimpor dari Excel!`);
-        loadQuestions();
+        showToast(`${count} soal berhasil diimpor dari Excel!`); loadQuestions();
       } catch (err) { showToast("Gagal impor Excel: " + err.message, true); }
       finally { event.target.value = ""; }
     };
 
     // ==================== TEMPLATE & IMPORT WORD (.DOCX) ====================
     window.downloadWordTemplate = () => {
-      const wordHtml = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><title>Template Soal NOVA CBT</title></head>
-        <body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5;">
-          <h2>TEMPLATE SOAL NOVA CBT</h2>
-          <p><i>Petunjuk: Setelah selesai mengedit, simpan file sebagai <b>.docx</b> lalu upload di NOVA CBT.</i></p>
-          <hr/>
-          <p>Mapel: Matematika<br/>Pertanyaan: Berapakah hasil dari 15 + 25?<br/>A. 35<br/>B. 40<br/>C. 45<br/>D. 50<br/>Kunci: B</p>
-        </body></html>`;
+      const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Template Soal NOVA CBT</title></head><body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5;"><h2>TEMPLATE SOAL NOVA CBT</h2><p><i>Setelah mengedit, simpan sebagai <b>.docx</b> lalu upload di NOVA CBT.</i></p><hr/><p>Mapel: Matematika<br/>Pertanyaan: Berapakah hasil dari 15 + 25?<br/>A. 35<br/>B. 40<br/>C. 45<br/>D. 50<br/>Kunci: B</p></body></html>`;
       const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Template_Soal_NOVA_CBT.doc';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'Template_Soal_NOVA_CBT.doc';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast("Template Word berhasil diunduh!");
     };
 
     window.importQuestionsFromWord = async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       try {
         const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
         const lines = result.value.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-        const questionsParsed = [];
-        let current = null;
+        const questionsParsed = []; let current = null;
         for (const line of lines) {
-          if (/^Mapel\s*:/i.test(line)) {
-            if (current && current.text) questionsParsed.push(current);
-            current = { subject: line.replace(/^Mapel\s*:/i, "").trim() || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" };
-          } else if (/^Pertanyaan\s*:/i.test(line)) {
-            if (!current) current = { subject: "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" };
-            else if (current.text) { questionsParsed.push(current); current = { subject: current.subject || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; }
-            current.text = line.replace(/^Pertanyaan\s*:/i, "").trim();
-          } else if (current && /^A[\.\)]\s*/i.test(line)) current.options.A = line.replace(/^A[\.\)]\s*/i, "").trim();
+          if (/^Mapel\s*:/i.test(line)) { if (current && current.text) questionsParsed.push(current); current = { subject: line.replace(/^Mapel\s*:/i, "").trim() || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; }
+          else if (/^Pertanyaan\s*:/i.test(line)) { if (!current) current = { subject: "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; else if (current.text) { questionsParsed.push(current); current = { subject: current.subject || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" }; } current.text = line.replace(/^Pertanyaan\s*:/i, "").trim(); }
+          else if (current && /^A[\.\)]\s*/i.test(line)) current.options.A = line.replace(/^A[\.\)]\s*/i, "").trim();
           else if (current && /^B[\.\)]\s*/i.test(line)) current.options.B = line.replace(/^B[\.\)]\s*/i, "").trim();
           else if (current && /^C[\.\)]\s*/i.test(line)) current.options.C = line.replace(/^C[\.\)]\s*/i, "").trim();
           else if (current && /^D[\.\)]\s*/i.test(line)) current.options.D = line.replace(/^D[\.\)]\s*/i, "").trim();
-          else if (current && /^Kunci\s*:/i.test(line)) {
-            const ans = line.replace(/^Kunci\s*:/i, "").trim().toUpperCase().charAt(0);
-            if (["A", "B", "C", "D"].includes(ans)) current.answer = ans;
-            questionsParsed.push(current);
-            current = null;
-          }
+          else if (current && /^Kunci\s*:/i.test(line)) { const ans = line.replace(/^Kunci\s*:/i, "").trim().toUpperCase().charAt(0); if (["A", "B", "C", "D"].includes(ans)) current.answer = ans; questionsParsed.push(current); current = null; }
         }
         if (current && current.text) questionsParsed.push(current);
         if (questionsParsed.length === 0) return showToast("Tidak ada soal terbaca. Cek format Template Word.", true);
-        for (const q of questionsParsed) {
-          await addDoc(collection(db, "questions"), { ...q, createdBy: currentUser.uid, createdAt: serverTimestamp() });
-        }
-        showToast(`${questionsParsed.length} soal berhasil diimpor dari Word!`);
-        loadQuestions();
+        for (const q of questionsParsed) await addDoc(collection(db, "questions"), { ...q, createdBy: currentUser.uid, createdAt: serverTimestamp() });
+        showToast(`${questionsParsed.length} soal berhasil diimpor dari Word!`); loadQuestions();
       } catch (err) { showToast("Gagal impor Word: " + err.message, true); }
       finally { event.target.value = ""; }
     };
 
-    // Hasil, Analitik & Export Excel
+    // Hasil, Analitik, Hapus & Export Excel
     window.loadResults = async () => {
       const tbody = document.getElementById("resultsTableBody");
-      tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
-        cachedResults = snap.docs.map(d => d.data());
+        cachedResults = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const count = cachedResults.length;
         document.getElementById("statAttemptsCount").textContent = count;
         if (count > 0) {
@@ -919,7 +853,7 @@
           document.getElementById("statMinScore").textContent = "-";
         }
         if (count === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
           return;
         }
         tbody.innerHTML = "";
@@ -932,10 +866,26 @@
               <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
               <td class="py-3 pr-4 font-extrabold text-royal">${r.score ?? 0}</td>
               <td class="py-3 pr-4 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">${ts}x</td>
-              <td class="py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">${r.status || "Selesai"}</span></td>
+              <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">${r.status || "Selesai"}</span></td>
+              <td class="py-3"><button onclick="deleteResult('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button></td>
             </tr>`;
         });
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-rose-500">${err.message}</td></tr>`; }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-rose-500">${err.message}</td></tr>`; }
+    };
+
+    window.deleteResult = async (id) => {
+      if (!confirm("Hapus data nilai peserta ini?")) return;
+      try { await deleteDoc(doc(db, "exam_attempts", id)); showToast("Data nilai berhasil dihapus."); loadResults(); }
+      catch (err) { showToast("Gagal menghapus: " + err.message, true); }
+    };
+
+    window.clearAllResults = async () => {
+      if (!confirm("PERINGATAN: Yakin ingin menghapus SEMUA data hasil ujian?")) return;
+      try {
+        const snap = await getDocs(collection(db, "exam_attempts"));
+        for (const d of snap.docs) await deleteDoc(doc(db, "exam_attempts", d.id));
+        showToast("Semua data hasil ujian berhasil dikosongkan!"); loadResults();
+      } catch (err) { showToast("Gagal mengosongkan: " + err.message, true); }
     };
 
     window.exportResultsToExcel = () => {
@@ -944,10 +894,8 @@
         No: i + 1, NamaPeserta: r.userName || "-", Email: r.userEmail || "-",
         Benar: r.correct ?? 0, TotalSoal: r.total ?? 0, Skor: r.score ?? 0, PindahTab: r.tabSwitches ?? 0, Status: r.status || "Selesai"
       }));
-      const ws = XLSX.utils.json_to_sheet(exportData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "NilaiUjian");
-      XLSX.writeFile(wb, "Rekap_Nilai_NOVA_CBT.xlsx");
+      const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "NilaiUjian"); XLSX.writeFile(wb, "Rekap_Nilai_NOVA_CBT.xlsx");
       showToast("File Rekap_Nilai_NOVA_CBT.xlsx berhasil diunduh!");
     };
 
@@ -964,8 +912,7 @@
         document.getElementById("statTotalUsers").textContent = snap.size;
         tbody.innerHTML = "";
         snap.forEach((docSnap) => {
-          const u = docSnap.data();
-          const role = u.role || "peserta";
+          const u = docSnap.data(); const role = u.role || "peserta";
           tbody.innerHTML += `
             <tr>
               <td class="py-3 pr-4 font-semibold">${u.fullName || "-"}</td>
@@ -985,14 +932,25 @@
     };
 
     window.changeUserRole = async (uid, newRole) => {
-      try {
-        await updateDoc(doc(db, "users", uid), { role: newRole });
-        showToast(`Role berhasil diubah menjadi ${newRole}!`);
-        loadUsers();
-      } catch (err) { showToast("Gagal mengubah role: " + err.message, true); }
+      try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast(`Role berhasil diubah menjadi ${newRole}!`); loadUsers(); }
+      catch (err) { showToast("Gagal mengubah role: " + err.message, true); }
     };
 
-    // Proctor View
+    // Proctor View dengan Force Reset & Auto-Refresh
+    window.toggleProctorAutoRefresh = () => {
+      clearInterval(proctorRefreshInterval);
+      if (document.getElementById("proctorAutoRefresh").checked) {
+        proctorRefreshInterval = setInterval(() => loadProctorView(), 10000);
+        showToast("Auto-refresh pengawas aktif (setiap 10 detik).");
+      }
+    };
+
+    window.forceResetLiveSession = async (uid) => {
+      if (!confirm("Hapus sesi aktif peserta ini dari monitoring Live?")) return;
+      try { await deleteDoc(doc(db, "live_sessions", uid)); showToast("Sesi live peserta di-reset."); loadProctorView(); }
+      catch (err) { showToast("Gagal reset: " + err.message, true); }
+    };
+
     window.loadProctorView = async () => {
       const liveBox = document.getElementById("proctorLiveList");
       try {
@@ -1007,10 +965,13 @@
             const s = String((data.timeLeft ?? 0) % 60).padStart(2, "0");
             const ts = data.tabSwitches ?? 0;
             liveBox.innerHTML += `
-              <div class="p-4 rounded-xl bg-royal/10 border border-royal/30">
-                <div class="flex items-center justify-between"><p class="font-bold text-sm">${data.userName || data.userEmail}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span></div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} • Sisa: ${m}:${s}</p>
-                <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
+              <div class="p-4 rounded-xl bg-royal/10 border border-royal/30 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between"><p class="font-bold text-sm">${data.userName || data.userEmail}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span></div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} • Sisa: ${m}:${s}</p>
+                  <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
+                </div>
+                <button onclick="forceResetLiveSession('${d.id}')" class="w-full py-1.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Force Reset Sesi</button>
               </div>`;
           });
         }
@@ -1018,11 +979,10 @@
 
       const snap = await getDocs(collection(db, "exam_attempts"));
       const box = document.getElementById("proctorList");
-      if (snap.empty) return;
+      if (snap.empty) { box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian selesai.</div>`; return; }
       box.innerHTML = "";
       snap.forEach((d) => {
-        const data = d.data();
-        const ts = data.tabSwitches ?? 0;
+        const data = d.data(); const ts = data.tabSwitches ?? 0;
         box.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <p class="font-bold text-sm">${data.userName || data.userEmail}</p>
@@ -1038,60 +998,38 @@
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
         const mine = snap.docs.map(d => d.data()).filter(r => r.userId === currentUser.uid);
-        if (mine.length === 0) {
-          box.innerHTML = `<p class="text-slate-500">Kamu belum menyelesaikan ujian apa pun.</p>`;
-          return;
-        }
+        if (mine.length === 0) { box.innerHTML = `<p class="text-slate-500">Kamu belum menyelesaikan ujian apa pun.</p>`; return; }
         box.innerHTML = mine.map(r => `
           <div class="p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-            <div>
-              <p class="font-bold text-sm">${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p>
-              <p class="text-xs text-slate-500">Benar: ${r.correct ?? 0} / ${r.total ?? 0}</p>
-            </div>
-            <div class="text-right">
-              ${examSettings.showScore !== false
-                ? `<span class="text-xl font-extrabold text-royal">${r.score ?? 0}</span>`
-                : `<span class="text-xs font-bold text-emeraldok">Terkumpul</span>`}
-            </div>
+            <div><p class="font-bold text-sm">${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p><p class="text-xs text-slate-500">Benar: ${r.correct ?? 0} / ${r.total ?? 0}</p></div>
+            <div class="text-right">${examSettings.showScore !== false ? `<span class="text-xl font-extrabold text-royal">${r.score ?? 0}</span>` : `<span class="text-xs font-bold text-emeraldok">Terkumpul</span>`}</div>
           </div>`).join("");
-      } catch (err) {
-        box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`;
-      }
+      } catch (err) { box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`; }
     }
 
-    // Exam Engine (Peserta) dengan Token, Durasi Dinamis, Auto-Save Recovery & Live Heartbeat
+    // Exam Engine (Peserta)
     window.startExam = async () => {
       const key = getStorageKey();
       const savedRaw = key ? localStorage.getItem(key) : null;
-
       if (!savedRaw && examSettings.token) {
         const inputToken = prompt("Masukkan Token Ujian untuk memulai:");
-        if (!inputToken || inputToken.trim().toUpperCase() !== examSettings.token.toUpperCase()) {
-          return showToast("Token ujian salah atau dibatalkan.", true);
-        }
+        if (!inputToken || inputToken.trim().toUpperCase() !== examSettings.token.toUpperCase()) return showToast("Token ujian salah atau dibatalkan.", true);
       }
-
       if (savedRaw) {
         try {
           const saved = JSON.parse(savedRaw);
           if (saved.examQuestions?.length > 0) {
-            examQuestions = saved.examQuestions;
-            answers = saved.answers || {};
-            doubts = saved.doubts || {};
-            currentIndex = saved.currentIndex || 0;
-            timeLeft = saved.timeLeft || (examSettings.durationMinutes || 30) * 60;
-            tabSwitches = saved.tabSwitches || 0;
-            showToast("Sesi ujian sebelumnya berhasil dipulihkan!");
+            examQuestions = saved.examQuestions; answers = saved.answers || {}; doubts = saved.doubts || {};
+            currentIndex = saved.currentIndex || 0; timeLeft = saved.timeLeft || (examSettings.durationMinutes || 30) * 60;
+            tabSwitches = saved.tabSwitches || 0; showToast("Sesi ujian sebelumnya berhasil dipulihkan!");
           }
         } catch (_) { clearExamSession(); }
       }
-
       if (!savedRaw || examQuestions.length === 0) {
         const snap = await getDocs(collection(db, "questions"));
         const rawQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (rawQuestions.length === 0) return showToast("Belum ada soal yang dibuat oleh Guru/Admin.", true);
-        examQuestions = shuffleArray(rawQuestions);
-        currentIndex = 0; answers = {}; doubts = {}; tabSwitches = 0;
+        examQuestions = shuffleArray(rawQuestions); currentIndex = 0; answers = {}; doubts = {}; tabSwitches = 0;
         timeLeft = (examSettings.durationMinutes || 30) * 60;
       }
 
@@ -1102,10 +1040,7 @@
 
       document.getElementById("panelStudent").classList.add("hidden");
       document.getElementById("panelExamEngine").classList.remove("hidden");
-      renderQuestion();
-      startTimer();
-      saveExamSession();
-      sendLiveHeartbeat();
+      renderQuestion(); startTimer(); saveExamSession(); sendLiveHeartbeat();
       clearInterval(heartbeatInterval);
       heartbeatInterval = setInterval(() => sendLiveHeartbeat(), 15000);
     };
@@ -1119,8 +1054,7 @@
       };
       updateDisplay();
       timerInterval = setInterval(() => {
-        timeLeft--;
-        updateDisplay();
+        timeLeft--; updateDisplay();
         if (timeLeft % 5 === 0) saveExamSession();
         if (timeLeft <= 0) finishExam();
       }, 1000);
@@ -1129,7 +1063,9 @@
     function renderQuestion() {
       const q = examQuestions[currentIndex];
       document.getElementById("examProgressText").textContent = `Soal ${currentIndex + 1} dari ${examQuestions.length}`;
-      document.getElementById("questionPrompt").textContent = q.text;
+      const promptEl = document.getElementById("questionPrompt");
+      promptEl.textContent = q.text;
+      promptEl.style.fontSize = `${promptFontSize}px`;
 
       const optBox = document.getElementById("questionOptions");
       optBox.innerHTML = "";
@@ -1165,30 +1101,20 @@
 
     window.finishExam = async () => {
       if (isExamActive && timeLeft > 0 && !confirm("Yakin ingin mengakhiri ujian dan mengumpulkan semua jawaban?")) return;
-      clearInterval(timerInterval);
-      clearInterval(heartbeatInterval);
-      isExamActive = false;
-      let benar = 0;
-      examQuestions.forEach((q) => { if (answers[q.id] === q.answer) benar++; });
+      clearInterval(timerInterval); clearInterval(heartbeatInterval); isExamActive = false;
+      let benar = 0; examQuestions.forEach((q) => { if (answers[q.id] === q.answer) benar++; });
       const score = Math.round((benar / examQuestions.length) * 100);
-
       try {
         await setDoc(doc(db, "exam_attempts", `${currentUser.uid}_${Date.now()}`), {
-          userId: currentUser.uid,
-          userName: currentProfile.fullName || currentUser.email,
-          userEmail: currentUser.email,
-          examTitle: examSettings.title || "Ujian NOVA CBT",
-          score, correct: benar, total: examQuestions.length, tabSwitches, status: "Selesai", submittedAt: serverTimestamp()
+          userId: currentUser.uid, userName: currentProfile.fullName || currentUser.email, userEmail: currentUser.email,
+          examTitle: examSettings.title || "Ujian NOVA CBT", score, correct: benar, total: examQuestions.length, tabSwitches, status: "Selesai", submittedAt: serverTimestamp()
         });
-        await clearLiveHeartbeat();
-        clearExamSession();
+        await clearLiveHeartbeat(); clearExamSession();
         showToast(examSettings.showScore !== false ? `Ujian selesai! Skor kamu: ${score}` : "Ujian selesai! Jawaban berhasil dikumpulkan.");
       } catch (err) { showToast("Gagal simpan hasil: " + err.message, true); }
-
       document.getElementById("panelExamEngine").classList.add("hidden");
       document.getElementById("panelStudent").classList.remove("hidden");
-      checkRecoveryBanner();
-      loadStudentHistory();
+      checkRecoveryBanner(); loadStudentHistory();
     };
   </script>
 </body>
