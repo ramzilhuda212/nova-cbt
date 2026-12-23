@@ -81,7 +81,10 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Password</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-royal outline-none text-sm" />
+          <div class="relative">
+            <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-royal outline-none text-sm" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-royal text-sm" title="Tampilkan/Sembunyikan Password">👁</button>
+          </div>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm transition">Masuk ke Dashboard</button>
         <div class="flex items-center justify-end text-xs">
@@ -124,7 +127,10 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Password (min. 6 karakter)</label>
-          <input id="regPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-emeraldok outline-none text-sm" />
+          <div class="relative">
+            <input id="regPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-emeraldok outline-none text-sm" />
+            <button type="button" onclick="togglePasswordVisibility('regPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emeraldok text-sm" title="Tampilkan/Sembunyikan Password">👁</button>
+          </div>
         </div>
         <button type="submit" class="w-full py-3 mt-2 rounded-xl bg-emeraldok hover:bg-emerald-600 text-white font-bold text-sm transition">Daftar Sekarang</button>
       </form>
@@ -359,6 +365,7 @@
                 <option value="ALL">Status: Semua</option>
                 <option value="PASS">Status: Lulus</option>
                 <option value="FAIL">Status: Remedial</option>
+                <option value="CLEAN">Status: Bersih (Pindah Tab = 0)</option>
                 <option value="TAB">Perlu Dicek (Pindah Tab &gt; 0)</option>
               </select>
               <select id="sortResultSelect" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -663,9 +670,12 @@
           <h3 id="reviewModalTitle" class="font-extrabold text-lg">Detail Jawaban Peserta</h3>
           <p id="reviewModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
-        <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" onclick="window.print()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak</button>
+          <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
+        </div>
       </div>
-      <div class="flex gap-2">
+      <div class="flex gap-2 no-print">
         <button type="button" onclick="filterReviewDetails('ALL')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-royal hover:text-white transition">Semua</button>
         <button type="button" onclick="filterReviewDetails('WRONG')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition">Hanya Salah</button>
         <button type="button" onclick="filterReviewDetails('CORRECT')" class="px-3 py-1 rounded-lg bg-emeraldok/15 text-emeraldok text-xs font-bold hover:bg-emeraldok hover:text-white transition">Hanya Benar</button>
@@ -736,12 +746,28 @@
       } catch (_) { return "-"; }
     }
 
+    window.togglePasswordVisibility = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.type = el.type === "password" ? "text" : "password";
+    };
+
     window.copyText = async (txt, label = "Teks") => {
       if (!txt) return;
       try {
         await navigator.clipboard.writeText(txt);
         showToast(`${label} disalin: ${txt}`);
       } catch (_) { showToast("Gagal menyalin.", true); }
+    };
+
+    window.copyQuestionText = async (id) => {
+      const q = allQuestionsCache.find(item => item.id === id);
+      if (!q) return;
+      const formatted = `[${q.subject || "Umum"}]\n${q.text || ""}\nA. ${q.options?.A || "-"}\nB. ${q.options?.B || "-"}\nC. ${q.options?.C || "-"}\nD. ${q.options?.D || "-"}\nKunci: ${q.answer || "-"}`;
+      try {
+        await navigator.clipboard.writeText(formatted);
+        showToast("Teks soal beserta opsi berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin soal.", true); }
     };
 
     window.toggleNavPanel = () => {
@@ -1217,16 +1243,19 @@
     document.getElementById("addQuestionForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const editId = document.getElementById("qEditId").value;
+      const subject = document.getElementById("qSubject").value.trim();
+      const text = document.getElementById("qText").value.trim();
+      const optA = document.getElementById("qOptA").value.trim();
+      const optB = document.getElementById("qOptB").value.trim();
+      const optC = document.getElementById("qOptC").value.trim();
+      const optD = document.getElementById("qOptD").value.trim();
+      if (!subject || !text || !optA || !optB || !optC || !optD) {
+        return showToast("Mata pelajaran, teks soal, dan semua pilihan A-D tidak boleh kosong!", true);
+      }
       const payload = {
-        subject: document.getElementById("qSubject").value.trim(),
-        text: document.getElementById("qText").value.trim(),
+        subject, text,
         imageUrl: document.getElementById("qImageUrl").value.trim(),
-        options: {
-          A: document.getElementById("qOptA").value.trim(),
-          B: document.getElementById("qOptB").value.trim(),
-          C: document.getElementById("qOptC").value.trim(),
-          D: document.getElementById("qOptD").value.trim()
-        },
+        options: { A: optA, B: optB, C: optC, D: optD },
         answer: document.getElementById("qAnswer").value
       };
       try {
@@ -1313,7 +1342,8 @@
                 <div class="flex flex-wrap gap-1.5 text-[11px]">${optsHtml}</div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap justify-end items-center gap-1.5 shrink-0">
+              <button onclick="copyQuestionText('${d.id}')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold" title="Salin Soal">📋 Salin</button>
               <button onclick="duplicateQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold">Duplikat</button>
               <button onclick="editQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Edit</button>
               <button onclick="deleteQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
@@ -1549,11 +1579,12 @@
           (r.userName || "").toLowerCase().includes(search) ||
           (r.userEmail || "").toLowerCase().includes(search);
         const passed = Number(r.score ?? 0) >= kkm;
-        const hasTab = Number(r.tabSwitches ?? 0) > 0;
+        const tabNum = Number(r.tabSwitches ?? 0);
         const matchPass = filterPass === "ALL" ||
           (filterPass === "PASS" && passed) ||
           (filterPass === "FAIL" && !passed) ||
-          (filterPass === "TAB" && hasTab);
+          (filterPass === "CLEAN" && tabNum === 0) ||
+          (filterPass === "TAB" && tabNum > 0);
         return matchSearch && matchPass;
       });
 
@@ -1818,13 +1849,19 @@
           const m = String(Math.floor((data.timeLeft ?? 0) / 60)).padStart(2, "0");
           const s = String((data.timeLeft ?? 0) % 60).padStart(2, "0");
           const ts = data.tabSwitches ?? 0;
+          const totalQ = data.totalQuestions || 1;
+          const ansQ = data.answeredCount ?? 0;
+          const pct = Math.min(100, Math.round((ansQ / totalQ) * 100));
           const noteHtml = data.proctorNote ? `<p class="text-[11px] mt-1.5 px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300">📝 ${data.proctorNote}</p>` : "";
           liveBox.innerHTML += `
             <div class="p-4 rounded-xl bg-royal/10 border border-royal/30 flex flex-col justify-between gap-2">
               <div>
                 <div class="flex items-center justify-between"><p class="font-bold text-sm">${data.userName || data.userEmail}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span></div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} • Sisa: ${m}:${s}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Aktif: ${formatTimeOnly(data.updatedAt)}</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${ansQ} / ${data.totalQuestions ?? 0} (${pct}%) • Sisa: ${m}:${s}</p>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mt-1.5">
+                  <div class="h-full bg-emeraldok transition-all" style="width:${pct}%"></div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Aktif: ${formatTimeOnly(data.updatedAt)}</p>
                 <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
                 ${noteHtml}
               </div>
@@ -1864,8 +1901,8 @@
         box.innerHTML = studentHistoryCache.map((r, idx) => `
           <div class="p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
             <div>
-              <p class="font-bold text-sm">${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p>
-              <p class="text-xs text-slate-500">Benar: ${r.correct ?? 0} / ${r.total ?? 0} • ${formatTimestamp(r.submittedAt)}</p>
+              <p class="font-bold text-sm"><span class="px-1.5 py-0.5 mr-1.5 rounded bg-royal/15 text-royal text-[10px]">#${idx + 1}</span>${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p>
+              <p class="text-xs text-slate-500 mt-0.5">Benar: ${r.correct ?? 0} / ${r.total ?? 0} • ${formatTimestamp(r.submittedAt)}</p>
             </div>
             <div class="flex items-center gap-3">
               ${examSettings.showScore !== false ? `
