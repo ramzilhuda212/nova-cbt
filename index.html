@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Library SheetJS untuk Import & Export Excel (.xlsx) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Library Mammoth.js untuk membaca file Word (.docx) di browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -146,10 +148,11 @@
             <h2 id="statTotalUsers" class="text-3xl font-extrabold mt-1 text-cyanaccent">-</h2>
           </div>
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat & Template</p>
             <div class="flex flex-wrap gap-2 mt-2">
-              <button onclick="openQuestionModal()" class="px-3 py-2 rounded-xl bg-royal text-white text-xs font-bold hover:bg-blue-700">+ Tambah Soal</button>
-              <button onclick="downloadQuestionTemplate()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">⬇ Template Excel</button>
+              <button onclick="openQuestionModal()" class="px-3 py-1.5 rounded-xl bg-royal text-white text-xs font-bold hover:bg-blue-700">+ Tambah Soal</button>
+              <button onclick="downloadQuestionTemplate()" class="px-3 py-1.5 rounded-xl bg-emeraldok/15 text-emeraldok text-xs font-bold hover:bg-emeraldok hover:text-white transition">⬇ Template Excel</button>
+              <button onclick="downloadWordTemplate()" class="px-3 py-1.5 rounded-xl bg-blue-500/15 text-blue-500 text-xs font-bold hover:bg-blue-600 hover:text-white transition">⬇ Template Word</button>
             </div>
           </div>
         </div>
@@ -170,10 +173,17 @@
                 ⬆ Import Excel (.xlsx/.csv)
                 <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importQuestionsFromExcel(event)" />
               </label>
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">
+                ⬆ Import Word (.docx)
+                <input id="wordImportInput" type="file" accept=".docx" class="hidden" onchange="importQuestionsFromWord(event)" />
+              </label>
               <button onclick="loadQuestions()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
             </div>
           </div>
-          <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal" atau "Import Excel".</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Catatan: Untuk upload Word, gunakan file <strong>.docx</strong> (jika dari template <strong>.doc</strong>, buka di Word lalu <em>Save As → .docx</em>).
+          </p>
+          <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal", "Import Excel", atau "Import Word".</div>
         </div>
 
         <!-- Isi Tab Hasil & Nilai -->
@@ -344,7 +354,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.className = `fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-medium text-sm text-white ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
-      setTimeout(() => t.classList.add("hidden"), 3200);
+      setTimeout(() => t.classList.add("hidden"), 3500);
     };
 
     window.toggleTheme = () => document.documentElement.classList.toggle("dark");
@@ -506,7 +516,7 @@
       });
     };
 
-    // Template & Import Soal Excel
+    // ==================== TEMPLATE & IMPORT EXCEL ====================
     window.downloadQuestionTemplate = () => {
       const sample = [
         {
@@ -557,6 +567,114 @@
         loadQuestions();
       } catch (err) {
         showToast("Gagal impor Excel: " + err.message, true);
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    // ==================== TEMPLATE & IMPORT WORD (.DOCX) ====================
+    window.downloadWordTemplate = () => {
+      const wordHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Template Soal NOVA CBT</title></head>
+        <body style="font-family: Calibri, Arial, sans-serif; line-height: 1.5;">
+          <h2>TEMPLATE SOAL NOVA CBT</h2>
+          <p><i>Petunjuk: Ikuti format di bawah ini untuk setiap soal. Pisahkan antar soal dengan satu baris kosong. Setelah selesai mengedit, simpan file sebagai <b>.docx</b> (Save As &gt; Word Document .docx) lalu upload di NOVA CBT.</i></p>
+          <hr/>
+          <p>
+            Mapel: Matematika<br/>
+            Pertanyaan: Berapakah hasil dari 15 + 25?<br/>
+            A. 35<br/>
+            B. 40<br/>
+            C. 45<br/>
+            D. 50<br/>
+            Kunci: B
+          </p>
+          <p>
+            Mapel: IPA<br/>
+            Pertanyaan: Planet terbesar di tata surya kita adalah?<br/>
+            A. Bumi<br/>
+            B. Mars<br/>
+            C. Jupiter<br/>
+            D. Saturnus<br/>
+            Kunci: C
+          </p>
+        </body>
+        </html>`;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Template_Soal_NOVA_CBT.doc';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Template Word berhasil diunduh!");
+    };
+
+    window.importQuestionsFromWord = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        const rawText = result.value;
+
+        // Pisahkan teks menjadi blok-blok soal berdasarkan kata "Pertanyaan:"
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+        const questionsParsed = [];
+        let current = null;
+
+        for (const line of lines) {
+          if (/^Mapel\s*:/i.test(line)) {
+            if (current && current.text) questionsParsed.push(current);
+            current = { subject: line.replace(/^Mapel\s*:/i, "").trim() || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" };
+          } else if (/^Pertanyaan\s*:/i.test(line)) {
+            if (!current) current = { subject: "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" };
+            else if (current.text) {
+              questionsParsed.push(current);
+              current = { subject: current.subject || "Umum", text: "", options: { A: "", B: "", C: "", D: "" }, answer: "A" };
+            }
+            current.text = line.replace(/^Pertanyaan\s*:/i, "").trim();
+          } else if (current && /^A[\.\)]\s*/i.test(line)) {
+            current.options.A = line.replace(/^A[\.\)]\s*/i, "").trim();
+          } else if (current && /^B[\.\)]\s*/i.test(line)) {
+            current.options.B = line.replace(/^B[\.\)]\s*/i, "").trim();
+          } else if (current && /^C[\.\)]\s*/i.test(line)) {
+            current.options.C = line.replace(/^C[\.\)]\s*/i, "").trim();
+          } else if (current && /^D[\.\)]\s*/i.test(line)) {
+            current.options.D = line.replace(/^D[\.\)]\s*/i, "").trim();
+          } else if (current && /^Kunci\s*:/i.test(line)) {
+            const ans = line.replace(/^Kunci\s*:/i, "").trim().toUpperCase().charAt(0);
+            if (["A", "B", "C", "D"].includes(ans)) current.answer = ans;
+            questionsParsed.push(current);
+            current = null;
+          }
+        }
+        if (current && current.text) questionsParsed.push(current);
+
+        if (questionsParsed.length === 0) {
+          showToast("Tidak ada soal terbaca. Pastikan format sesuai Template Word.", true);
+          return;
+        }
+
+        let count = 0;
+        for (const q of questionsParsed) {
+          await addDoc(collection(db, "questions"), {
+            subject: q.subject,
+            text: q.text,
+            options: q.options,
+            answer: q.answer,
+            createdBy: currentUser.uid,
+            createdAt: serverTimestamp()
+          });
+          count++;
+        }
+        showToast(`${count} soal berhasil diimpor dari Word!`);
+        loadQuestions();
+      } catch (err) {
+        showToast("Gagal impor Word: " + err.message, true);
       } finally {
         event.target.value = "";
       }
