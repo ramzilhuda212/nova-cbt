@@ -160,7 +160,7 @@
         <!-- Tab Menu Admin -->
         <div class="flex flex-wrap gap-2">
           <button id="btnTabQuestions" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow">📚 Bank Soal</button>
-          <button id="btnTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">📊 Hasil & Nilai</button>
+          <button id="btnTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">📊 Hasil & Analitik</button>
           <button id="btnTabUsers" onclick="switchAdminTab('users')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">👥 Manajemen Pengguna & Role</button>
         </div>
 
@@ -186,34 +186,56 @@
           <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal", "Import Excel", atau "Import Word".</div>
         </div>
 
-        <!-- Isi Tab Hasil & Nilai -->
-        <div id="adminTabResults" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="font-bold text-lg">Rekap Hasil & Nilai Ujian</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Termasuk catatan pindah tab (*Integrity Monitor*) & export Excel (.xlsx).</p>
+        <!-- Isi Tab Hasil & Analitik -->
+        <div id="adminTabResults" class="hidden space-y-4">
+          <!-- Kartu Analitik Nilai -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Peserta Selesai</p>
+              <h3 id="statAttemptsCount" class="text-2xl font-extrabold text-royal mt-1">0</h3>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Nilai Excel</button>
-              <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Rata-rata Nilai</p>
+              <h3 id="statAvgScore" class="text-2xl font-extrabold text-cyanaccent mt-1">-</h3>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Nilai Tertinggi</p>
+              <h3 id="statMaxScore" class="text-2xl font-extrabold text-emeraldok mt-1">-</h3>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Nilai Terendah</p>
+              <h3 id="statMinScore" class="text-2xl font-extrabold text-rose-500 mt-1">-</h3>
             </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                <tr>
-                  <th class="py-3 pr-4">Nama Peserta</th>
-                  <th class="py-3 pr-4">Email</th>
-                  <th class="py-3 pr-4">Benar / Total</th>
-                  <th class="py-3 pr-4">Skor</th>
-                  <th class="py-3 pr-4">Pindah Tab</th>
-                  <th class="py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
-                <tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
-              </tbody>
-            </table>
+
+          <div class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-lg">Rekap Hasil & Nilai Ujian</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Termasuk catatan pindah tab (<em>Integrity Monitor</em>) & export Excel (.xlsx).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Nilai Excel</button>
+                <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <th class="py-3 pr-4">Nama Peserta</th>
+                    <th class="py-3 pr-4">Email</th>
+                    <th class="py-3 pr-4">Benar / Total</th>
+                    <th class="py-3 pr-4">Skor</th>
+                    <th class="py-3 pr-4">Pindah Tab</th>
+                    <th class="py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                  <tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -246,16 +268,25 @@
 
       <!-- PANEL PENGAWAS -->
       <section id="panelProctor" class="hidden space-y-6">
+        <!-- Peserta Sedang Aktif (Live Sessions) -->
         <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-xl font-extrabold">Panel Pengawas Realtime</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pantau status, skor, dan peringatan pindah tab peserta ujian.</p>
+              <h2 class="text-xl font-extrabold">● Peserta Sedang Ujian (Live)</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, dan peringatan pindah tab.</p>
             </div>
             <button onclick="loadProctorView()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
           </div>
+          <div id="proctorLiveList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Tidak ada peserta yang sedang ujian saat ini.</div>
+          </div>
+        </div>
+
+        <!-- Peserta Sudah Selesai -->
+        <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+          <h3 class="text-lg font-extrabold">Peserta Selesai Ujian</h3>
           <div id="proctorList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian aktif.</div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian selesai.</div>
           </div>
         </div>
       </section>
@@ -365,6 +396,7 @@
     let tabSwitches = 0;
     let isExamActive = false;
     let timerInterval = null;
+    let heartbeatInterval = null;
     let timeLeft = 1800;
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
@@ -384,6 +416,30 @@
       localStorage.setItem(key, JSON.stringify(payload));
       const statusEl = document.getElementById("autoSaveStatus");
       if (statusEl) statusEl.textContent = "● Tersimpan otomatis";
+    }
+
+    async function sendLiveHeartbeat() {
+      if (!currentUser || !isExamActive) return;
+      try {
+        await setDoc(doc(db, "live_sessions", currentUser.uid), {
+          userId: currentUser.uid,
+          userName: currentProfile?.fullName || currentUser.email,
+          userEmail: currentUser.email,
+          answeredCount: Object.keys(answers).length,
+          totalQuestions: examQuestions.length,
+          timeLeft,
+          tabSwitches,
+          status: "Sedang Mengerjakan",
+          updatedAt: serverTimestamp()
+        });
+      } catch (_) {}
+    }
+
+    async function clearLiveHeartbeat() {
+      if (!currentUser) return;
+      try {
+        await deleteDoc(doc(db, "live_sessions", currentUser.uid));
+      } catch (_) {}
     }
 
     function clearExamSession() {
@@ -410,6 +466,7 @@
       if (document.hidden && isExamActive) {
         tabSwitches++;
         saveExamSession();
+        sendLiveHeartbeat();
         const badge = document.getElementById("integrityBadge");
         badge.classList.remove("hidden");
         badge.textContent = `⚠ Pindah Tab: ${tabSwitches}`;
@@ -491,6 +548,7 @@
 
     window.handleLogout = async () => {
       clearInterval(timerInterval);
+      clearInterval(heartbeatInterval);
       isExamActive = false;
       await logoutUser();
       showToast("Berhasil keluar.");
@@ -757,14 +815,30 @@
       }
     };
 
-    // Hasil & Export Nilai Excel
+    // Hasil, Analitik & Export Nilai Excel
     window.loadResults = async () => {
       const tbody = document.getElementById("resultsTableBody");
       tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
         cachedResults = snap.docs.map(d => d.data());
-        if (cachedResults.length === 0) {
+
+        // Hitung statistik analitik nilai
+        const count = cachedResults.length;
+        document.getElementById("statAttemptsCount").textContent = count;
+        if (count > 0) {
+          const scores = cachedResults.map(r => Number(r.score ?? 0));
+          const avg = Math.round(scores.reduce((a, b) => a + b, 0) / count);
+          document.getElementById("statAvgScore").textContent = avg;
+          document.getElementById("statMaxScore").textContent = Math.max(...scores);
+          document.getElementById("statMinScore").textContent = Math.min(...scores);
+        } else {
+          document.getElementById("statAvgScore").textContent = "-";
+          document.getElementById("statMaxScore").textContent = "-";
+          document.getElementById("statMinScore").textContent = "-";
+        }
+
+        if (count === 0) {
           tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
           return;
         }
@@ -858,8 +932,36 @@
       } catch (err) { showToast("Gagal mengubah role: " + err.message, true); }
     };
 
-    // Proctor View
+    // Proctor View (Live & Selesai)
     window.loadProctorView = async () => {
+      // 1. Live Sessions
+      const liveBox = document.getElementById("proctorLiveList");
+      try {
+        const liveSnap = await getDocs(collection(db, "live_sessions"));
+        if (liveSnap.empty) {
+          liveBox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Tidak ada peserta yang sedang ujian saat ini.</div>`;
+        } else {
+          liveBox.innerHTML = "";
+          liveSnap.forEach((d) => {
+            const data = d.data();
+            const m = String(Math.floor((data.timeLeft ?? 0) / 60)).padStart(2, "0");
+            const s = String((data.timeLeft ?? 0) % 60).padStart(2, "0");
+            const ts = data.tabSwitches ?? 0;
+            const warnHtml = ts > 0 ? `<p class="text-xs text-amber-500 font-bold mt-1">⚠ Pindah Tab: ${ts}x</p>` : `<p class="text-xs text-slate-400 mt-1">Pindah Tab: 0x</p>`;
+            liveBox.innerHTML += `
+              <div class="p-4 rounded-xl bg-royal/10 border border-royal/30">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-sm">${data.userName || data.userEmail}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} soal • Sisa: ${m}:${s}</p>
+                ${warnHtml}
+              </div>`;
+          });
+        }
+      } catch (_) {}
+
+      // 2. Completed Attempts
       const snap = await getDocs(collection(db, "exam_attempts"));
       const box = document.getElementById("proctorList");
       if (snap.empty) {
@@ -880,7 +982,7 @@
       });
     };
 
-    // Exam Engine (Peserta) dengan Auto-Save Recovery & Smart Randomization
+    // Exam Engine (Peserta) dengan Auto-Save Recovery, Smart Randomization & Live Heartbeat
     window.startExam = async () => {
       const key = getStorageKey();
       const savedRaw = key ? localStorage.getItem(key) : null;
@@ -908,7 +1010,6 @@
         if (rawQuestions.length === 0) {
           return showToast("Belum ada soal yang dibuat oleh Guru/Admin.", true);
         }
-        // Smart Randomization: acak urutan soal
         examQuestions = shuffleArray(rawQuestions);
         currentIndex = 0;
         answers = {};
@@ -931,6 +1032,10 @@
       renderQuestion();
       startTimer();
       saveExamSession();
+      sendLiveHeartbeat();
+
+      clearInterval(heartbeatInterval);
+      heartbeatInterval = setInterval(() => sendLiveHeartbeat(), 15000);
     };
 
     function startTimer() {
@@ -1018,6 +1123,7 @@
         if (!confirm("Yakin ingin mengakhiri ujian dan mengumpulkan semua jawaban?")) return;
       }
       clearInterval(timerInterval);
+      clearInterval(heartbeatInterval);
       isExamActive = false;
       let benar = 0;
       examQuestions.forEach((q) => { if (answers[q.id] === q.answer) benar++; });
@@ -1035,6 +1141,7 @@
           status: "Selesai",
           submittedAt: serverTimestamp()
         });
+        await clearLiveHeartbeat();
         clearExamSession();
         showToast(`Ujian selesai! Skor kamu: ${score}`);
       } catch (err) { showToast("Gagal simpan hasil: " + err.message, true); }
