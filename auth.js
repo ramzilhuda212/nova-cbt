@@ -15,21 +15,29 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 1. Fungsi Daftar Akun Baru + Simpan Role ke Firestore
-export async function registerUser(email, password, fullName, role = "peserta", institution = "Sekolah Umum") {
+// Email Super Admin utama
+const SUPER_ADMIN_EMAIL = "novalestari1286@gmail.com";
+
+function resolveRole(email) {
+  return email.trim().toLowerCase() === SUPER_ADMIN_EMAIL ? "super_admin" : "peserta";
+}
+
+// 1. Fungsi Daftar Akun Baru (Role otomatis: super_admin untuk email utama, selain itu peserta)
+export async function registerUser(email, password, fullName, institution = "Sekolah Umum") {
   const userCred = await createUserWithEmailAndPassword(auth, email, password);
   const user = userCred.user;
+  const assignedRole = resolveRole(user.email);
 
   await setDoc(doc(db, "users", user.uid), {
     uid: user.uid,
     email: user.email,
     fullName: fullName,
-    role: role, // 'super_admin' | 'guru' | 'pengawas' | 'peserta'
+    role: assignedRole,
     institution: institution,
     createdAt: serverTimestamp()
   });
 
-  return { user, role, fullName };
+  return { user, role: assignedRole, fullName };
 }
 
 // 2. Fungsi Login Email & Password
@@ -39,7 +47,7 @@ export async function loginUser(email, password) {
   if (userDoc.exists()) {
     return { user: userCred.user, profile: userDoc.data() };
   }
-  return { user: userCred.user, profile: { fullName: email.split("@")[0], role: "peserta" } };
+  return { user: userCred.user, profile: { fullName: email.split("@")[0], role: resolveRole(email) } };
 }
 
 // 3. Fungsi Login dengan Google
@@ -56,7 +64,7 @@ export async function loginWithGoogle() {
       uid: user.uid,
       email: user.email,
       fullName: user.displayName || "Pengguna Google",
-      role: "peserta",
+      role: resolveRole(user.email),
       institution: "Sekolah Umum",
       createdAt: serverTimestamp()
     };
@@ -84,7 +92,7 @@ export function watchAuth(callback) {
       const userDoc = await getDoc(doc(db, "users", user.uid));
       const profile = userDoc.exists()
         ? userDoc.data()
-        : { fullName: user.email?.split("@")[0] || "User", role: "peserta", email: user.email };
+        : { fullName: user.email?.split("@")[0] || "User", role: resolveRole(user.email || ""), email: user.email };
       callback({ user, profile });
     } else {
       callback(null);
