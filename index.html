@@ -262,6 +262,18 @@
                 <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
               </div>
             </div>
+
+            <!-- Filter & Sort Rekap Nilai -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="searchResultInput" oninput="renderResultsTable()" placeholder="🔍 Cari nama atau email peserta..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              <select id="sortResultSelect" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                <option value="score_desc">Urutkan: Nilai Tertinggi</option>
+                <option value="score_asc">Urutkan: Nilai Terendah</option>
+                <option value="tab_desc">Urutkan: Pindah Tab Terbanyak</option>
+                <option value="name_asc">Urutkan: Nama (A-Z)</option>
+              </select>
+            </div>
+
             <div class="overflow-x-auto">
               <table class="w-full text-left text-sm">
                 <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
@@ -359,7 +371,7 @@
           <h3 class="font-bold text-base">Petunjuk Pengerjaan</h3>
           <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
             <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save & Recovery</strong>) di perangkat Anda.</li>
-            <li>Urutan soal diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
+            <li>Urutan soal & pilihan jawaban diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
             <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> untuk memilih jawaban & panah <strong>← / →</strong> untuk pindah soal.</li>
             <li>Jangan berpindah tab atau keluar dari halaman ujian; sistem mencatat aktivitas tersebut sebagai indikator untuk Pengawas.</li>
           </ul>
@@ -376,19 +388,32 @@
 
       <!-- ==================== VIEW 3: LIVE EXAM ENGINE ==================== -->
       <section id="panelExamEngine" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-          <div>
-            <span class="text-xs text-slate-500">Nomor Soal</span>
-            <h3 id="examProgressText" class="font-extrabold text-base">Soal 1 dari 1</h3>
-            <p id="autoSaveStatus" class="text-[11px] text-emeraldok font-medium mt-0.5">● Tersimpan otomatis</p>
+        <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-slate-500">Nomor Soal</span>
+              <h3 id="examProgressText" class="font-extrabold text-base">Soal 1 dari 1</h3>
+              <p id="autoSaveStatus" class="text-[11px] text-emeraldok font-medium mt-0.5">● Tersimpan otomatis</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeFontSize(-2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perkecil Teks">A-</button>
+              <button onclick="changeFontSize(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perbesar Teks">A+</button>
+              <span id="integrityBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">⚠ Pindah Tab: 0</span>
+              <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
+            </div>
+            <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai & Kumpulkan</button>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="changeFontSize(-2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perkecil Teks">A-</button>
-            <button onclick="changeFontSize(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold" title="Perbesar Teks">A+</button>
-            <span id="integrityBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">⚠ Pindah Tab: 0</span>
-            <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
+
+          <!-- Progress Bar Visual -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+              <span id="progressBarLabel">0% Selesai</span>
+              <span id="progressCountLabel">0 / 0 soal terjawab</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div id="examProgressBar" class="h-full bg-gradient-to-r from-royal to-emeraldok transition-all duration-300" style="width: 0%"></div>
+            </div>
           </div>
-          <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai & Kumpulkan</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -455,6 +480,7 @@
     let currentProfile = null;
     let allQuestionsCache = [];
     let examQuestions = [];
+    let optionOrders = {}; // mapping questionId -> array urutan asli misal ['C','A','D','B']
     let cachedResults = [];
     let examSettings = { title: "Ujian NOVA CBT", durationMinutes: 30, token: "", showScore: true };
     let currentIndex = 0;
@@ -480,9 +506,12 @@
       if (!isExamActive || examQuestions.length === 0) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       const key = e.key.toUpperCase();
-      if (["A", "B", "C", "D"].includes(key)) {
+      const idx = ["A", "B", "C", "D"].indexOf(key);
+      if (idx !== -1) {
         const q = examQuestions[currentIndex];
-        answers[q.id] = key;
+        const order = optionOrders[q.id] || ["A", "B", "C", "D"];
+        const originalKey = order[idx];
+        answers[q.id] = originalKey;
         saveExamSession();
         renderQuestion();
       } else if (e.key === "ArrowRight") nextQuestion();
@@ -527,7 +556,7 @@
       const key = getStorageKey();
       if (!key || !isExamActive) return;
       localStorage.setItem(key, JSON.stringify({
-        examQuestions, answers, doubts, currentIndex, timeLeft, tabSwitches, updatedAt: Date.now()
+        examQuestions, optionOrders, answers, doubts, currentIndex, timeLeft, tabSwitches, updatedAt: Date.now()
       }));
       const statusEl = document.getElementById("autoSaveStatus");
       if (statusEl) statusEl.textContent = "● Tersimpan otomatis";
@@ -782,19 +811,11 @@
     window.exportQuestionsToExcel = () => {
       if (allQuestionsCache.length === 0) return showToast("Belum ada soal untuk dibackup.", true);
       const exportData = allQuestionsCache.map(q => ({
-        MataPelajaran: q.subject || "Umum",
-        Pertanyaan: q.text || "",
-        GambarURL: q.imageUrl || "",
-        OpsiA: q.options?.A || "",
-        OpsiB: q.options?.B || "",
-        OpsiC: q.options?.C || "",
-        OpsiD: q.options?.D || "",
-        Kunci: q.answer || "A"
+        MataPelajaran: q.subject || "Umum", Pertanyaan: q.text || "", GambarURL: q.imageUrl || "",
+        OpsiA: q.options?.A || "", OpsiB: q.options?.B || "", OpsiC: q.options?.C || "", OpsiD: q.options?.D || "", Kunci: q.answer || "A"
       }));
-      const ws = XLSX.utils.json_to_sheet(exportData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "BankSoal");
-      XLSX.writeFile(wb, "Backup_Bank_Soal_NOVA_CBT.xlsx");
+      const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "BankSoal"); XLSX.writeFile(wb, "Backup_Bank_Soal_NOVA_CBT.xlsx");
       showToast("Backup_Bank_Soal_NOVA_CBT.xlsx berhasil diunduh!");
     };
 
@@ -813,8 +834,7 @@
         for (const r of rows) {
           if (!r.Pertanyaan) continue;
           await addDoc(collection(db, "questions"), {
-            subject: String(r.MataPelajaran || "Umum"), text: String(r.Pertanyaan),
-            imageUrl: String(r.GambarURL || "").trim(),
+            subject: String(r.MataPelajaran || "Umum"), text: String(r.Pertanyaan), imageUrl: String(r.GambarURL || "").trim(),
             options: { A: String(r.OpsiA ?? ""), B: String(r.OpsiB ?? ""), C: String(r.OpsiC ?? ""), D: String(r.OpsiD ?? "") },
             answer: String(r.Kunci || "A").trim().toUpperCase(), createdBy: currentUser.uid, createdAt: serverTimestamp()
           });
@@ -857,7 +877,7 @@
       finally { event.target.value = ""; }
     };
 
-    // Hasil, Analitik, Hapus & Export Excel
+    // Hasil, Analitik, Search, Sort, Hapus & Export Excel
     window.loadResults = async () => {
       const tbody = document.getElementById("resultsTableBody");
       tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
@@ -876,25 +896,45 @@
           document.getElementById("statMaxScore").textContent = "-";
           document.getElementById("statMinScore").textContent = "-";
         }
-        if (count === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = "";
-        cachedResults.forEach((r) => {
-          const ts = r.tabSwitches ?? 0;
-          tbody.innerHTML += `
-            <tr>
-              <td class="py-3 pr-4 font-semibold">${r.userName || "-"}</td>
-              <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${r.userEmail || "-"}</td>
-              <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
-              <td class="py-3 pr-4 font-extrabold text-royal">${r.score ?? 0}</td>
-              <td class="py-3 pr-4 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">${ts}x</td>
-              <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">${r.status || "Selesai"}</span></td>
-              <td class="py-3"><button onclick="deleteResult('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button></td>
-            </tr>`;
-        });
+        renderResultsTable();
       } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-rose-500">${err.message}</td></tr>`; }
+    };
+
+    window.renderResultsTable = () => {
+      const tbody = document.getElementById("resultsTableBody");
+      const search = (document.getElementById("searchResultInput")?.value || "").toLowerCase();
+      const sortMode = document.getElementById("sortResultSelect")?.value || "score_desc";
+
+      let list = cachedResults.filter(r =>
+        !search ||
+        (r.userName || "").toLowerCase().includes(search) ||
+        (r.userEmail || "").toLowerCase().includes(search)
+      );
+
+      if (sortMode === "score_desc") list.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+      else if (sortMode === "score_asc") list.sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
+      else if (sortMode === "tab_desc") list.sort((a, b) => (b.tabSwitches ?? 0) - (a.tabSwitches ?? 0));
+      else if (sortMode === "name_asc") list.sort((a, b) => (a.userName || "").localeCompare(b.userName || ""));
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-slate-500">Tidak ada data nilai yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      list.forEach((r) => {
+        const ts = r.tabSwitches ?? 0;
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-3 pr-4 font-semibold">${r.userName || "-"}</td>
+            <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${r.userEmail || "-"}</td>
+            <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
+            <td class="py-3 pr-4 font-extrabold text-royal">${r.score ?? 0}</td>
+            <td class="py-3 pr-4 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">${ts}x</td>
+            <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">${r.status || "Selesai"}</span></td>
+            <td class="py-3"><button onclick="deleteResult('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button></td>
+          </tr>`;
+      });
     };
 
     window.deleteResult = async (id) => {
@@ -1031,7 +1071,7 @@
       } catch (err) { box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`; }
     }
 
-    // Exam Engine (Peserta)
+    // Exam Engine (Peserta) dengan Acak Soal, Acak Opsi, & Progress Bar Visual
     window.startExam = async () => {
       const key = getStorageKey();
       const savedRaw = key ? localStorage.getItem(key) : null;
@@ -1043,7 +1083,9 @@
         try {
           const saved = JSON.parse(savedRaw);
           if (saved.examQuestions?.length > 0) {
-            examQuestions = saved.examQuestions; answers = saved.answers || {}; doubts = saved.doubts || {};
+            examQuestions = saved.examQuestions;
+            optionOrders = saved.optionOrders || {};
+            answers = saved.answers || {}; doubts = saved.doubts || {};
             currentIndex = saved.currentIndex || 0; timeLeft = saved.timeLeft || (examSettings.durationMinutes || 30) * 60;
             tabSwitches = saved.tabSwitches || 0; showToast("Sesi ujian sebelumnya berhasil dipulihkan!");
           }
@@ -1053,7 +1095,12 @@
         const snap = await getDocs(collection(db, "questions"));
         const rawQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (rawQuestions.length === 0) return showToast("Belum ada soal yang dibuat oleh Guru/Admin.", true);
-        examQuestions = shuffleArray(rawQuestions); currentIndex = 0; answers = {}; doubts = {}; tabSwitches = 0;
+        examQuestions = shuffleArray(rawQuestions);
+        optionOrders = {};
+        examQuestions.forEach((q) => {
+          optionOrders[q.id] = shuffleArray(["A", "B", "C", "D"]);
+        });
+        currentIndex = 0; answers = {}; doubts = {}; tabSwitches = 0;
         timeLeft = (examSettings.durationMinutes || 30) * 60;
       }
 
@@ -1084,20 +1131,24 @@
       }, 1000);
     }
 
+    function updateProgressBar() {
+      const answeredCount = Object.keys(answers).length;
+      const total = examQuestions.length || 1;
+      const pct = Math.round((answeredCount / total) * 100);
+      document.getElementById("progressBarLabel").textContent = `${pct}% Selesai`;
+      document.getElementById("progressCountLabel").textContent = `${answeredCount} / ${total} soal terjawab`;
+      document.getElementById("examProgressBar").style.width = `${pct}%`;
+    }
+
     function renderQuestion() {
       const q = examQuestions[currentIndex];
       document.getElementById("examProgressText").textContent = `Soal ${currentIndex + 1} dari ${examQuestions.length}`;
+      updateProgressBar();
 
-      // Tampilkan gambar soal jika ada
       const imgBox = document.getElementById("questionImageBox");
       const imgEl = document.getElementById("questionImage");
-      if (q.imageUrl) {
-        imgEl.src = q.imageUrl;
-        imgBox.classList.remove("hidden");
-      } else {
-        imgEl.src = "";
-        imgBox.classList.add("hidden");
-      }
+      if (q.imageUrl) { imgEl.src = q.imageUrl; imgBox.classList.remove("hidden"); }
+      else { imgEl.src = ""; imgBox.classList.add("hidden"); }
 
       const promptEl = document.getElementById("questionPrompt");
       promptEl.textContent = q.text;
@@ -1105,14 +1156,18 @@
 
       const optBox = document.getElementById("questionOptions");
       optBox.innerHTML = "";
-      ["A", "B", "C", "D"].forEach((key) => {
-        const selected = answers[q.id] === key;
+      const labels = ["A", "B", "C", "D"];
+      const order = optionOrders[q.id] || labels;
+
+      order.forEach((origKey, i) => {
+        const displayLabel = labels[i];
+        const selected = answers[q.id] === origKey;
         const btn = document.createElement("button");
         btn.className = `w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${
           selected ? "bg-royal text-white border-royal" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-royal"
         }`;
-        btn.textContent = `${key}. ${q.options[key]}`;
-        btn.onclick = () => { answers[q.id] = key; saveExamSession(); renderQuestion(); };
+        btn.textContent = `${displayLabel}. ${q.options[origKey]}`;
+        btn.onclick = () => { answers[q.id] = origKey; saveExamSession(); renderQuestion(); };
         optBox.appendChild(btn);
       });
 
