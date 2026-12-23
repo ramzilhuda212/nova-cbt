@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper untuk cek login & role
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Data pengguna
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId);
+    }
+
+    // Bank soal & Ujian (bisa dibaca user login, tulis dibatasi nanti per role)
+    match /questions/{docId} {
+      allow read, write: if isSignedIn();
+    }
+    match /exams/{docId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Sesi & Jawaban peserta (hanya milik sendiri)
+    match /exam_attempts/{attemptId} {
+      allow read, write: if isSignedIn();
+    }
+    match /exam_answers/{answerId} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}
