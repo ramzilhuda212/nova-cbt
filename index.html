@@ -163,7 +163,7 @@
             <h2 id="statTotalUsers" class="text-3xl font-extrabold mt-1 text-cyanaccent">-</h2>
           </div>
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat & Template</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat &amp; Template</p>
             <div class="flex flex-wrap gap-2 mt-2">
               <button onclick="openQuestionModal()" class="px-3 py-1.5 rounded-xl bg-royal text-white text-xs font-bold hover:bg-blue-700">+ Tambah Soal</button>
               <button onclick="downloadQuestionTemplate()" class="px-3 py-1.5 rounded-xl bg-emeraldok/15 text-emeraldok text-xs font-bold hover:bg-emeraldok hover:text-white transition">⬇ Template Excel</button>
@@ -176,8 +176,8 @@
         <div class="flex flex-wrap gap-2">
           <button id="btnTabQuestions" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow">📚 Bank Soal</button>
           <button id="btnTabSettings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">⚙️ Pengaturan Ujian</button>
-          <button id="btnTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">📊 Hasil & Analitik</button>
-          <button id="btnTabUsers" onclick="switchAdminTab('users')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">👥 Manajemen Pengguna & Role</button>
+          <button id="btnTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">📊 Hasil &amp; Analitik</button>
+          <button id="btnTabUsers" onclick="switchAdminTab('users')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">👥 Manajemen Pengguna &amp; Role</button>
         </div>
 
         <!-- Isi Tab Bank Soal -->
@@ -204,6 +204,15 @@
             <select id="filterSubjectSelect" onchange="renderQuestionsList()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
               <option value="ALL">Semua Mata Pelajaran</option>
             </select>
+          </div>
+
+          <!-- Bulk Action Bar (Multi-Delete Soal) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+            <label class="flex items-center gap-2 font-semibold cursor-pointer">
+              <input id="selectAllQuestionsChk" type="checkbox" onchange="toggleSelectAllQuestions(this.checked)" class="w-4 h-4 accent-royal" />
+              <span>Pilih Semua Soal yang Tampil</span>
+            </label>
+            <button id="btnDeleteSelected" onclick="deleteSelectedQuestions()" class="hidden px-3 py-1 rounded-lg bg-rose-500 text-white font-bold hover:bg-rose-600 transition">🗑 Hapus Terpilih (0)</button>
           </div>
 
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -261,7 +270,7 @@
             <div class="space-y-2">
               <label class="flex items-center gap-2 text-sm cursor-pointer">
                 <input id="setShowScore" type="checkbox" checked class="w-4 h-4 accent-royal" />
-                <span>Tampilkan skor, riwayat nilai & detail jawaban kepada Peserta</span>
+                <span>Tampilkan skor, riwayat nilai &amp; detail jawaban kepada Peserta</span>
               </label>
               <label class="flex items-center gap-2 text-sm cursor-pointer">
                 <input id="setRequireFullscreen" type="checkbox" class="w-4 h-4 accent-royal" />
@@ -313,8 +322,8 @@
           <div class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-lg">Rekap Hasil & Nilai Ujian</h3>
-                <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Termasuk catatan pindah tab & export Excel (.xlsx).</p>
+                <h3 class="font-bold text-lg">Rekap Hasil &amp; Nilai Ujian</h3>
+                <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Termasuk catatan pindah tab &amp; export Excel (.xlsx).</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="copyResultsSummary()" class="px-3 py-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Rekap</button>
@@ -375,12 +384,11 @@
         <div id="adminTabUsers" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-lg">Manajemen Pengguna & Hak Akses</h3>
+              <h3 class="font-bold text-lg">Manajemen Pengguna &amp; Hak Akses</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Ubah peran pengguna menjadi Guru, Pengawas, atau Super Admin.</p>
             </div>
             <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
           </div>
-          <!-- Pencarian & Filter Role Pengguna -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
             <select id="filterRoleSelect" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -411,11 +419,11 @@
 
       <!-- PANEL PENGAWAS -->
       <section id="panelProctor" class="hidden space-y-6">
-        <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+        <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold">● Peserta Sedang Ujian (Live)</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, dan peringatan pindah tab.</p>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Progres pengerjaan, sisa waktu, catatan pengawas, dan peringatan pindah tab.</p>
             </div>
             <div class="flex items-center gap-3">
               <button onclick="clearAllLiveSessions()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Reset Semua Live</button>
@@ -426,7 +434,17 @@
               <button onclick="loadProctorView()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
             </div>
           </div>
-          <div id="proctorLiveList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+          <!-- Pencarian & Filter di Panel Pengawas -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="searchProctorInput" oninput="renderProctorLists()" placeholder="🔍 Cari nama atau email peserta..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+            <select id="filterProctorSelect" onchange="renderProctorLists()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+              <option value="ALL">Semua Peserta</option>
+              <option value="TAB">Perlu Dicek (Pindah Tab &gt; 0)</option>
+            </select>
+          </div>
+
+          <div id="proctorLiveList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Tidak ada peserta yang sedang ujian saat ini.</div>
           </div>
         </div>
@@ -452,7 +470,10 @@
             </div>
             <p id="studentScheduleMeta" class="hidden text-[11px] mt-2 opacity-90"></p>
           </div>
-          <button id="btnStartExam" onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
+          <div class="flex flex-col sm:flex-row gap-2 no-print">
+            <button onclick="window.print()" class="px-4 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">🖨 Cetak Kartu</button>
+            <button id="btnStartExam" onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
+          </div>
         </div>
 
         <!-- Pengumuman dari Guru / Pengawas -->
@@ -468,9 +489,9 @@
         <div id="examLobbyInfo" class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
           <h3 class="font-bold text-base">Petunjuk Pengerjaan</h3>
           <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
-            <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save & Recovery</strong>) di perangkat Anda.</li>
-            <li>Urutan soal & pilihan jawaban diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
-            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> untuk memilih jawaban & panah <strong>← / →</strong> untuk pindah soal.</li>
+            <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save &amp; Recovery</strong>) di perangkat Anda.</li>
+            <li>Urutan soal &amp; pilihan jawaban diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
+            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> untuk memilih jawaban &amp; panah <strong>← / →</strong> untuk pindah soal.</li>
             <li>Jangan berpindah tab atau keluar dari halaman ujian; sistem mencatat aktivitas tersebut sebagai indikator untuk Pengawas.</li>
           </ul>
         </div>
@@ -499,7 +520,7 @@
               <span id="integrityBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">⚠ Pindah Tab: 0</span>
               <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
             </div>
-            <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai & Kumpulkan</button>
+            <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai &amp; Kumpulkan</button>
           </div>
 
           <!-- Progress Bar Visual -->
@@ -531,10 +552,16 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-            <h4 class="font-bold text-sm mb-3">Navigasi Soal</h4>
+          <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-3">
+            <h4 class="font-bold text-sm">Navigasi Soal</h4>
             <div id="examNavGrid" class="grid grid-cols-5 gap-2"></div>
-            <p class="text-[10px] text-slate-400 mt-4">Shortcut: A/B/C/D pilih opsi, ←/→ pindah soal.</p>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-emeraldok inline-block"></i> Dijawab</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></i> Ragu</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-slate-300 dark:bg-slate-600 inline-block"></i> Kosong</span>
+            </div>
+            <button onclick="jumpToUnanswered()" class="w-full py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">↦ Lompat ke Belum Dijawab</button>
+            <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D pilih opsi, ←/→ pindah soal.</p>
           </div>
         </div>
       </section>
@@ -594,7 +621,10 @@
     let currentUser = null;
     let currentProfile = null;
     let allQuestionsCache = [];
+    let selectedQuestionIds = new Set();
     let allUsersCache = [];
+    let proctorLiveCache = [];
+    let proctorDoneCache = [];
     let examQuestions = [];
     let optionOrders = {};
     let cachedResults = [];
@@ -799,7 +829,7 @@
           answeredCount: Object.keys(answers).length,
           totalQuestions: examQuestions.length,
           timeLeft, tabSwitches, status: "Sedang Mengerjakan", updatedAt: serverTimestamp()
-        });
+        }, { merge: true });
       } catch (_) {}
     }
 
@@ -959,7 +989,47 @@
       }
     });
 
-    // Bank Soal (Tambah, Edit, Duplikat, Hapus, Hapus Semua, Gambar, Filter Mapel)
+    // Bank Soal (Tambah, Edit, Duplikat, Multi-Delete, Hapus, Hapus Semua, Gambar, Filter Mapel)
+    function updateBulkDeleteButton() {
+      const btn = document.getElementById("btnDeleteSelected");
+      if (!btn) return;
+      const count = selectedQuestionIds.size;
+      btn.textContent = `🗑 Hapus Terpilih (${count})`;
+      btn.classList.toggle("hidden", count === 0);
+    }
+
+    window.toggleQuestionSelect = (id, checked) => {
+      if (checked) selectedQuestionIds.add(id);
+      else selectedQuestionIds.delete(id);
+      updateBulkDeleteButton();
+    };
+
+    window.toggleSelectAllQuestions = (checked) => {
+      const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
+      const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
+      const filtered = allQuestionsCache.filter(d => (filterSub === "ALL" || (d.subject || "Umum") === filterSub) && (!search || (d.text || "").toLowerCase().includes(search)));
+      filtered.forEach(q => {
+        if (checked) selectedQuestionIds.add(q.id);
+        else selectedQuestionIds.delete(q.id);
+      });
+      renderQuestionsList();
+    };
+
+    window.deleteSelectedQuestions = async () => {
+      const ids = [...selectedQuestionIds];
+      if (ids.length === 0) return;
+      if (!confirm(`Yakin ingin menghapus ${ids.length} soal terpilih?`)) return;
+      try {
+        for (const id of ids) await deleteDoc(doc(db, "questions", id));
+        selectedQuestionIds.clear();
+        const chk = document.getElementById("selectAllQuestionsChk");
+        if (chk) chk.checked = false;
+        updateBulkDeleteButton();
+        showToast(`${ids.length} soal terpilih berhasil dihapus.`);
+        loadQuestions();
+      } catch (err) { showToast("Gagal menghapus soal terpilih: " + err.message, true); }
+    };
+
     window.openQuestionModal = () => {
       document.getElementById("qEditId").value = "";
       document.getElementById("addQuestionForm").reset();
@@ -1029,8 +1099,13 @@
 
     window.deleteQuestion = async (id) => {
       if (!confirm("Yakin ingin menghapus soal ini?")) return;
-      try { await deleteDoc(doc(db, "questions", id)); showToast("Soal berhasil dihapus."); loadQuestions(); }
-      catch (err) { showToast("Gagal hapus soal: " + err.message, true); }
+      try {
+        await deleteDoc(doc(db, "questions", id));
+        selectedQuestionIds.delete(id);
+        updateBulkDeleteButton();
+        showToast("Soal berhasil dihapus.");
+        loadQuestions();
+      } catch (err) { showToast("Gagal hapus soal: " + err.message, true); }
     };
 
     window.clearAllQuestions = async () => {
@@ -1039,6 +1114,8 @@
       try {
         const snap = await getDocs(collection(db, "questions"));
         for (const d of snap.docs) await deleteDoc(doc(db, "questions", d.id));
+        selectedQuestionIds.clear();
+        updateBulkDeleteButton();
         showToast("Semua soal berhasil dihapus.");
         loadQuestions();
       } catch (err) { showToast("Gagal menghapus semua soal: " + err.message, true); }
@@ -1061,13 +1138,18 @@
       const search = (document.getElementById("searchQuestionInput")?.value || "").toLowerCase();
       const filterSub = document.getElementById("filterSubjectSelect")?.value || "ALL";
       const filtered = allQuestionsCache.filter(d => (filterSub === "ALL" || (d.subject || "Umum") === filterSub) && (!search || (d.text || "").toLowerCase().includes(search)));
+      updateBulkDeleteButton();
       if (filtered.length === 0) { list.innerHTML = `<p class="text-slate-500">Tidak ada soal yang cocok.</p>`; return; }
       list.innerHTML = "";
       filtered.forEach((d) => {
         const imgTag = d.imageUrl ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-cyanaccent/15 text-cyanaccent font-bold">🖼 Gambar</span>` : "";
+        const checked = selectedQuestionIds.has(d.id) ? "checked" : "";
         list.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
-            <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}<p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="mt-1 w-4 h-4 accent-royal shrink-0" />
+              <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}<p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
+            </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="duplicateQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold">Duplikat</button>
               <button onclick="editQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Edit</button>
@@ -1433,13 +1515,23 @@
       catch (err) { showToast("Gagal mengubah role: " + err.message, true); }
     };
 
-    // Proctor View dengan Force Reset, Reset Semua & Auto-Refresh
+    // Proctor View dengan Pencarian, Filter Pindah Tab, Catatan Pengawas, Force Reset & Auto-Refresh
     window.toggleProctorAutoRefresh = () => {
       clearInterval(proctorRefreshInterval);
       if (document.getElementById("proctorAutoRefresh").checked) {
         proctorRefreshInterval = setInterval(() => loadProctorView(), 10000);
         showToast("Auto-refresh pengawas aktif (setiap 10 detik).");
       }
+    };
+
+    window.addProctorNote = async (uid, currentNote = "") => {
+      const note = prompt("Masukkan catatan pengawas untuk peserta ini:", currentNote);
+      if (note === null) return;
+      try {
+        await updateDoc(doc(db, "live_sessions", uid), { proctorNote: note.trim() });
+        showToast("Catatan pengawas tersimpan.");
+        loadProctorView();
+      } catch (err) { showToast("Gagal menyimpan catatan: " + err.message, true); }
     };
 
     window.forceResetLiveSession = async (uid) => {
@@ -1459,37 +1551,64 @@
     };
 
     window.loadProctorView = async () => {
-      const liveBox = document.getElementById("proctorLiveList");
       try {
         const liveSnap = await getDocs(collection(db, "live_sessions"));
-        if (liveSnap.empty) {
-          liveBox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Tidak ada peserta yang sedang ujian saat ini.</div>`;
-        } else {
-          liveBox.innerHTML = "";
-          liveSnap.forEach((d) => {
-            const data = d.data();
-            const m = String(Math.floor((data.timeLeft ?? 0) / 60)).padStart(2, "0");
-            const s = String((data.timeLeft ?? 0) % 60).padStart(2, "0");
-            const ts = data.tabSwitches ?? 0;
-            liveBox.innerHTML += `
-              <div class="p-4 rounded-xl bg-royal/10 border border-royal/30 flex flex-col justify-between gap-2">
-                <div>
-                  <div class="flex items-center justify-between"><p class="font-bold text-sm">${data.userName || data.userEmail}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span></div>
-                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} • Sisa: ${m}:${s}</p>
-                  <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
-                </div>
-                <button onclick="forceResetLiveSession('${d.id}')" class="w-full py-1.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Force Reset Sesi</button>
-              </div>`;
-          });
-        }
-      } catch (_) {}
+        proctorLiveCache = liveSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (_) { proctorLiveCache = []; }
+      try {
+        const snap = await getDocs(collection(db, "exam_attempts"));
+        proctorDoneCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (_) { proctorDoneCache = []; }
+      renderProctorLists();
+    };
 
-      const snap = await getDocs(collection(db, "exam_attempts"));
+    window.renderProctorLists = () => {
+      const search = (document.getElementById("searchProctorInput")?.value || "").toLowerCase();
+      const filterMode = document.getElementById("filterProctorSelect")?.value || "ALL";
+      const matchItem = (data) => {
+        const okSearch = !search ||
+          (data.userName || "").toLowerCase().includes(search) ||
+          (data.userEmail || "").toLowerCase().includes(search);
+        const okTab = filterMode === "ALL" || (data.tabSwitches ?? 0) > 0;
+        return okSearch && okTab;
+      };
+
+      const liveBox = document.getElementById("proctorLiveList");
+      const liveList = proctorLiveCache.filter(matchItem);
+      if (liveList.length === 0) {
+        liveBox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Tidak ada peserta live yang cocok.</div>`;
+      } else {
+        liveBox.innerHTML = "";
+        liveList.forEach((data) => {
+          const m = String(Math.floor((data.timeLeft ?? 0) / 60)).padStart(2, "0");
+          const s = String((data.timeLeft ?? 0) % 60).padStart(2, "0");
+          const ts = data.tabSwitches ?? 0;
+          const noteHtml = data.proctorNote ? `<p class="text-[11px] mt-1.5 px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300">📝 ${data.proctorNote}</p>` : "";
+          liveBox.innerHTML += `
+            <div class="p-4 rounded-xl bg-royal/10 border border-royal/30 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between"><p class="font-bold text-sm">${data.userName || data.userEmail}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span></div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} • Sisa: ${m}:${s}</p>
+                <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
+                ${noteHtml}
+              </div>
+              <div class="flex gap-1.5 mt-1">
+                <button onclick="addProctorNote('${data.id}', '${(data.proctorNote || "").replace(/'/g, "\\'")}')" class="flex-1 py-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-500 hover:text-white text-xs font-bold transition">📝 Catatan</button>
+                <button onclick="forceResetLiveSession('${data.id}')" class="flex-1 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Reset Sesi</button>
+              </div>
+            </div>`;
+        });
+      }
+
       const box = document.getElementById("proctorList");
-      if (snap.empty) { box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian selesai.</div>`; return; }
+      const doneList = proctorDoneCache.filter(matchItem);
+      if (doneList.length === 0) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian selesai yang cocok.</div>`;
+        return;
+      }
       box.innerHTML = "";
-      snap.forEach((d) => {
-        const data = d.data(); const ts = data.tabSwitches ?? 0;
+      doneList.forEach((data) => {
+        const ts = data.tabSwitches ?? 0;
         box.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <p class="font-bold text-sm">${data.userName || data.userEmail}</p>
@@ -1519,12 +1638,11 @@
       } catch (err) { box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`; }
     }
 
-    // Exam Engine (Peserta) dengan Jadwal Waktu, Max Attempts, Acak Soal, Acak Opsi, Fullscreen Guard & Peringatan < 5 Menit
+    // Exam Engine (Peserta)
     window.startExam = async () => {
       const key = getStorageKey();
       const savedRaw = key ? localStorage.getItem(key) : null;
 
-      // Cek Jadwal Ujian & Batas Percobaan jika bukan sesi lanjutan
       if (!savedRaw) {
         const now = Date.now();
         if (examSettings.startTime && now < new Date(examSettings.startTime).getTime()) {
@@ -1665,6 +1783,14 @@
         nav.appendChild(b);
       });
     }
+
+    window.jumpToUnanswered = () => {
+      const idx = examQuestions.findIndex(q => !answers[q.id]);
+      if (idx === -1) return showToast("Mantap! Semua soal sudah terjawab.");
+      currentIndex = idx;
+      saveExamSession();
+      renderQuestion();
+    };
 
     window.clearCurrentAnswer = () => {
       const q = examQuestions[currentIndex];
