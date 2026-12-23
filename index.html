@@ -268,8 +268,9 @@
               <div>
                 <label class="block text-xs font-semibold mb-1">Token Ujian</label>
                 <div class="flex gap-1">
-                  <input id="setExamToken" placeholder="Bebas" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
-                  <button type="button" onclick="generateRandomToken()" title="Generate Token Acak" class="px-2.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🎲</button>
+                  <input id="setExamToken" placeholder="Bebas" class="w-full px-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
+                  <button type="button" onclick="generateRandomToken()" title="Generate Token Acak" class="px-2 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🎲</button>
+                  <button type="button" onclick="copyExamToken()" title="Salin Token" class="px-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋</button>
                 </div>
               </div>
             </div>
@@ -388,41 +389,62 @@
         </div>
 
         <!-- Isi Tab Manajemen Pengguna (Super Admin) -->
-        <div id="adminTabUsers" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-lg">Manajemen Pengguna &amp; Hak Akses</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Ubah peran pengguna menjadi Guru, Pengawas, atau Super Admin.</p>
+        <div id="adminTabUsers" class="hidden space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Peserta</p>
+              <h3 id="statRolePeserta" class="text-2xl font-extrabold text-royal mt-1">0</h3>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="exportUsersToExcel()" class="px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600 transition">⬇ Export Excel</button>
-              <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Guru / Admin</p>
+              <h3 id="statRoleGuru" class="text-2xl font-extrabold text-emeraldok mt-1">0</h3>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pengawas</p>
+              <h3 id="statRolePengawas" class="text-2xl font-extrabold text-amber-500 mt-1">0</h3>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+              <p class="text-xs text-slate-500 dark:text-slate-400">Super Admin</p>
+              <h3 id="statRoleSuper" class="text-2xl font-extrabold text-cyanaccent mt-1">0</h3>
             </div>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
-            <select id="filterRoleSelect" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
-              <option value="ALL">Semua Role</option>
-              <option value="peserta">Peserta Ujian</option>
-              <option value="guru">Admin / Guru</option>
-              <option value="pengawas">Pengawas Ujian</option>
-              <option value="super_admin">Super Admin</option>
-            </select>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                <tr>
-                  <th class="py-3 pr-4">Nama Lengkap</th>
-                  <th class="py-3 pr-4">Email</th>
-                  <th class="py-3 pr-4">Role Saat Ini</th>
-                  <th class="py-3">Ubah Role</th>
-                </tr>
-              </thead>
-              <tbody id="userTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
-                <tr><td colspan="4" class="py-4 text-slate-500">Memuat daftar pengguna...</td></tr>
-              </tbody>
-            </table>
+
+          <div class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-lg">Manajemen Pengguna &amp; Hak Akses</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ubah peran pengguna menjadi Guru, Pengawas, atau Super Admin.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="exportUsersToExcel()" class="px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600 transition">⬇ Export Excel</button>
+                <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              <select id="filterRoleSelect" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                <option value="ALL">Semua Role</option>
+                <option value="peserta">Peserta Ujian</option>
+                <option value="guru">Admin / Guru</option>
+                <option value="pengawas">Pengawas Ujian</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <th class="py-3 pr-4">Nama Lengkap</th>
+                    <th class="py-3 pr-4">Email</th>
+                    <th class="py-3 pr-4">Role Saat Ini</th>
+                    <th class="py-3">Ubah Role</th>
+                  </tr>
+                </thead>
+                <tbody id="userTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                  <tr><td colspan="4" class="py-4 text-slate-500">Memuat daftar pengguna...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -546,10 +568,13 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div class="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5">
-            <div id="questionImageBox" class="hidden">
-              <img id="questionImage" src="" alt="Gambar Soal" class="max-h-72 rounded-xl border border-slate-200 dark:border-slate-700 object-contain" />
+            <div>
+              <span id="questionSubjectBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:text-cyan-300 uppercase mb-2">Umum</span>
+              <div id="questionImageBox" class="hidden mb-3">
+                <img id="questionImage" src="" alt="Gambar Soal" class="max-h-72 rounded-xl border border-slate-200 dark:border-slate-700 object-contain" />
+              </div>
+              <div id="questionPrompt" class="font-semibold leading-relaxed" style="font-size: 18px;"></div>
             </div>
-            <div id="questionPrompt" class="font-semibold leading-relaxed" style="font-size: 18px;"></div>
             <div id="questionOptions" class="space-y-2.5"></div>
             <div class="flex justify-end">
               <button onclick="clearCurrentAnswer()" class="text-xs text-slate-400 hover:text-rose-500 font-semibold transition">↺ Reset Pilihan</button>
@@ -562,7 +587,10 @@
           </div>
 
           <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-2.5">
-            <h4 class="font-bold text-sm">Navigasi Soal</h4>
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-sm">Navigasi Soal</h4>
+              <span id="navStatusSummary" class="text-[10px] font-semibold text-slate-400">Kosong: 0 • Ragu: 0</span>
+            </div>
             <div id="examNavGrid" class="grid grid-cols-5 gap-2"></div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
               <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded bg-emeraldok inline-block"></i> Dijawab</span>
@@ -587,7 +615,10 @@
         <input id="qEditId" type="hidden" />
         <input id="qSubject" required placeholder="Mata Pelajaran (mis. Matematika)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <textarea id="qText" required rows="3" placeholder="Tulis pertanyaan di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-        <input id="qImageUrl" type="url" placeholder="URL Gambar Soal (Opsional, mis. https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <div class="space-y-2">
+          <input id="qImageUrl" type="url" oninput="previewModalImage(this.value)" placeholder="URL Gambar Soal (Opsional, mis. https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <img id="qImagePreview" src="" alt="Preview Gambar" class="hidden max-h-36 rounded-xl border border-slate-200 dark:border-slate-700 object-contain" />
+        </div>
         <input id="qOptA" required placeholder="Pilihan A" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input id="qOptB" required placeholder="Pilihan B" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input id="qOptC" required placeholder="Pilihan C" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -665,7 +696,6 @@
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
 
-    // Helper Format Waktu Firestore Timestamp
     function formatTimestamp(ts) {
       if (!ts) return "-";
       try {
@@ -674,7 +704,20 @@
       } catch (_) { return "-"; }
     }
 
-    // Generate Token Acak 6 Karakter
+    // Live Image Preview di Modal Soal
+    window.previewModalImage = (url) => {
+      const img = document.getElementById("qImagePreview");
+      if (!img) return;
+      const val = (url || "").trim();
+      if (val && /^https?:\/\//i.test(val)) {
+        img.src = val;
+        img.classList.remove("hidden");
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+      }
+    };
+
     window.generateRandomToken = () => {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let token = "";
@@ -683,7 +726,15 @@
       showToast(`Token acak dibuat: ${token} (klik Simpan untuk menerapkan)`);
     };
 
-    // Beep halus menggunakan Web Audio API saat waktu sisa < 5 menit
+    window.copyExamToken = async () => {
+      const val = (document.getElementById("setExamToken").value || "").trim().toUpperCase();
+      if (!val) return showToast("Token masih kosong.", true);
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast(`Token "${val}" berhasil disalin!`);
+      } catch (_) { showToast("Gagal menyalin token.", true); }
+    };
+
     function playWarningBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1057,6 +1108,7 @@
     window.openQuestionModal = () => {
       document.getElementById("qEditId").value = "";
       document.getElementById("addQuestionForm").reset();
+      previewModalImage("");
       document.getElementById("questionModalTitle").textContent = "Tambah Soal ke Firestore";
       document.getElementById("qSubmitBtn").textContent = "Simpan Soal";
       document.getElementById("questionModal").classList.remove("hidden");
@@ -1069,6 +1121,7 @@
       document.getElementById("qSubject").value = q.subject || "";
       document.getElementById("qText").value = q.text || "";
       document.getElementById("qImageUrl").value = q.imageUrl || "";
+      previewModalImage(q.imageUrl || "");
       document.getElementById("qOptA").value = q.options?.A || "";
       document.getElementById("qOptB").value = q.options?.B || "";
       document.getElementById("qOptC").value = q.options?.C || "";
@@ -1117,7 +1170,7 @@
       try {
         if (editId) { await updateDoc(doc(db, "questions", editId), payload); showToast("Soal berhasil diperbarui!"); }
         else { await addDoc(collection(db, "questions"), { ...payload, createdBy: currentUser.uid, createdAt: serverTimestamp() }); showToast("Soal berhasil disimpan ke Firestore!"); }
-        e.target.reset(); closeQuestionModal(); loadQuestions();
+        e.target.reset(); previewModalImage(""); closeQuestionModal(); loadQuestions();
       } catch (err) { showToast("Gagal simpan soal: " + err.message, true); }
     });
 
@@ -1508,6 +1561,15 @@
         const snap = await getDocs(collection(db, "users"));
         allUsersCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         document.getElementById("statTotalUsers").textContent = allUsersCache.length;
+        const countByRole = { peserta: 0, guru: 0, pengawas: 0, super_admin: 0 };
+        allUsersCache.forEach(u => {
+          const r = u.role || "peserta";
+          if (countByRole[r] !== undefined) countByRole[r]++;
+        });
+        document.getElementById("statRolePeserta").textContent = countByRole.peserta;
+        document.getElementById("statRoleGuru").textContent = countByRole.guru;
+        document.getElementById("statRolePengawas").textContent = countByRole.pengawas;
+        document.getElementById("statRoleSuper").textContent = countByRole.super_admin;
         renderUsersTable();
       } catch (err) { tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-rose-500">${err.message}</td></tr>`; }
     };
@@ -1778,16 +1840,22 @@
 
     function updateProgressBar() {
       const answeredCount = Object.keys(answers).length;
+      const doubtCount = Object.values(doubts).filter(Boolean).length;
       const total = examQuestions.length || 1;
+      const unansweredCount = examQuestions.length - answeredCount;
       const pct = Math.round((answeredCount / total) * 100);
       document.getElementById("progressBarLabel").textContent = `${pct}% Selesai`;
       document.getElementById("progressCountLabel").textContent = `${answeredCount} / ${total} soal terjawab`;
       document.getElementById("examProgressBar").style.width = `${pct}%`;
+      const sumEl = document.getElementById("navStatusSummary");
+      if (sumEl) sumEl.textContent = `Kosong: ${unansweredCount} • Ragu: ${doubtCount}`;
     }
 
     function renderQuestion() {
       const q = examQuestions[currentIndex];
       document.getElementById("examProgressText").textContent = `Soal ${currentIndex + 1} dari ${examQuestions.length}`;
+      const subBadge = document.getElementById("questionSubjectBadge");
+      if (subBadge) subBadge.textContent = q.subject || "Umum";
       updateProgressBar();
 
       const imgBox = document.getElementById("questionImageBox");
