@@ -1,13 +1,520 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <title>NOVA CBT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA CBT — Smart Examination Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    window.location.replace("./public/index.html");
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F172A',
+            carddark: '#1E293B',
+            royal: '#2563EB',
+            cyanaccent: '#06B6D4',
+            emeraldok: '#10B981'
+          }
+        }
+      }
+    };
   </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body>
-  <p>Membuka NOVA CBT... <a href="./public/index.html">Klik di sini</a></p>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-medium text-sm text-white bg-royal"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white dark:bg-navy">
+    <div class="w-12 h-12 rounded-2xl bg-royal flex items-center justify-center text-white font-extrabold text-xl animate-pulse">N</div>
+    <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">Menghubungkan ke NOVA CBT Cloud...</p>
+  </div>
+
+  <!-- ==================== VIEW 1: LOGIN & REGISTER ==================== -->
+  <div id="authView" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-carddark rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700/60 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-royal to-cyanaccent flex items-center justify-center text-white font-extrabold text-lg">N</div>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight">NOVA CBT</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Smart Examination Platform</p>
+          </div>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Ganti Tema">🌓</button>
+      </div>
+
+      <!-- Tab Login / Daftar -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-royal shadow">Masuk</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-300">Daftar Akun</button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="nama@sekolah.sch.id" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-royal outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-royal outline-none text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-royal hover:bg-blue-700 text-white font-bold text-sm transition">Masuk ke Dashboard</button>
+        <div class="flex items-center justify-between text-xs pt-1">
+          <button type="button" onclick="handleResetPassword()" class="text-royal hover:underline">Lupa password?</button>
+        </div>
+      </form>
+
+      <!-- Form Register -->
+      <form id="registerForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama Lengkap</label>
+          <input id="regName" type="text" required placeholder="Budi Santoso" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input id="regEmail" type="email" required placeholder="budi@sekolah.sch.id" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password (min. 6 karakter)</label>
+          <input id="regPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Peran / Role</label>
+          <select id="regRole" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm">
+            <option value="peserta">Peserta Ujian (Siswa)</option>
+            <option value="guru">Admin / Guru</option>
+            <option value="pengawas">Pengawas Ujian</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emeraldok hover:bg-emerald-600 text-white font-bold text-sm transition">Buat Akun NOVA CBT</button>
+      </form>
+
+      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button onclick="handleGoogleLogin()" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <span>G</span> Lanjutkan dengan Google
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 2: MAIN APP DASHBOARD ==================== -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+    <!-- TOPBAR -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-carddark/90 backdrop-blur border-b border-slate-200 dark:border-slate-700/60 px-4 md:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal to-cyanaccent flex items-center justify-center text-white font-extrabold">N</div>
+        <div>
+          <span class="font-extrabold text-base">NOVA CBT</span>
+          <span id="roleBadge" class="ml-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:bg-royal/30 dark:text-cyan-300 uppercase">USER</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 md:gap-3">
+        <span id="userDisplayName" class="hidden sm:inline text-sm font-medium text-slate-600 dark:text-slate-300"></span>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Tema">🌓</button>
+        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Keluar</button>
+      </div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+      <!-- PANEL ADMIN / GURU / SUPER ADMIN -->
+      <section id="panelAdmin" class="hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Soal di Firestore</p>
+            <h2 id="statTotalQuestions" class="text-3xl font-extrabold mt-1 text-royal">0</h2>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Status Database</p>
+            <h2 class="text-xl font-bold mt-2 text-emeraldok">● Terhubung Cloud</h2>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat</p>
+            <button onclick="openQuestionModal()" class="mt-2 px-4 py-2 rounded-xl bg-royal text-white text-xs font-bold hover:bg-blue-700">+ Tambah Soal Baru</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
+            <button onclick="loadQuestions()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+          </div>
+          <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal Baru".</div>
+        </div>
+      </section>
+
+      <!-- PANEL PENGAWAS -->
+      <section id="panelProctor" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+          <h2 class="text-xl font-extrabold">Panel Pengawas Realtime</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pantau status kehadiran dan aktivitas peserta ujian secara langsung.</p>
+          <div id="proctorList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian aktif.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL PESERTA -->
+      <section id="panelStudent" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-royal to-cyanaccent text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-wider opacity-80">Kartu Peserta Digital</p>
+            <h2 id="studentCardName" class="text-2xl font-extrabold mt-1">Peserta Ujian</h2>
+            <p id="studentCardEmail" class="text-sm opacity-90"></p>
+          </div>
+          <button onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
+        </div>
+
+        <div id="examLobbyInfo" class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+          <h3 class="font-bold text-base">Petunjuk Pengerjaan</h3>
+          <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
+            <li>Setiap jawaban yang kamu pilih otomatis tersimpan (Auto-save) ke Firebase.</li>
+            <li>Gunakan tombol <strong>Ragu-ragu</strong> untuk menandai soal yang ingin dicek ulang.</li>
+            <li>Jangan keluar dari halaman ujian sebelum menekan tombol <strong>Selesai</strong>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: LIVE EXAM ENGINE ==================== -->
+      <section id="panelExamEngine" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+          <div>
+            <span class="text-xs text-slate-500">Nomor Soal</span>
+            <h3 id="examProgressText" class="font-extrabold text-base">Soal 1 dari 1</h3>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-mono font-extrabold text-lg" id="examTimer">30:00</div>
+          <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai & Kumpulkan</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div class="lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5">
+            <div id="questionPrompt" class="text-base md:text-lg font-semibold leading-relaxed"></div>
+            <div id="questionOptions" class="space-y-2.5"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+              <button onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">← Sebelumnya</button>
+              <button onclick="toggleDoubt()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-500 text-sm font-semibold">Ragu-ragu</button>
+              <button onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-royal text-white text-sm font-semibold">Berikutnya →</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
+            <h4 class="font-bold text-sm mb-3">Navigasi Soal</h4>
+            <div id="examNavGrid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH SOAL -->
+  <div id="questionModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-carddark rounded-2xl p-6 space-y-4">
+      <h3 class="font-extrabold text-lg">Tambah Soal ke Firestore</h3>
+      <form id="addQuestionForm" class="space-y-3">
+        <input id="qSubject" required placeholder="Mata Pelajaran (mis. Matematika)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <textarea id="qText" required rows="3" placeholder="Tulis pertanyaan di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+        <input id="qOptA" required placeholder="Pilihan A" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input id="qOptB" required placeholder="Pilihan B" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input id="qOptC" required placeholder="Pilihan C" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input id="qOptD" required placeholder="Pilihan D" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <select id="qAnswer" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+          <option value="A">Kunci Jawaban: A</option>
+          <option value="B">Kunci Jawaban: B</option>
+          <option value="C">Kunci Jawaban: C</option>
+          <option value="D">Kunci Jawaban: D</option>
+        </select>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeQuestionModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-royal text-white text-sm font-bold">Simpan Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT UTAMA TERHUBUNG FIREBASE -->
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { registerUser, loginUser, loginWithGoogle, resetPassword, logoutUser, watchAuth } from "./auth.js";
+    import {
+      collection, addDoc, getDocs, serverTimestamp, doc, setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    let currentUser = null;
+    let currentProfile = null;
+    let examQuestions = [];
+    let currentIndex = 0;
+    let answers = {};
+    let doubts = {};
+    let timerInterval = null;
+    let timeLeft = 1800;
+
+    // UI Helper
+    const showToast = (msg, isError = false) => {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-medium text-sm text-white ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      setTimeout(() => t.classList.add("hidden"), 3200);
+    };
+
+    window.toggleTheme = () => document.documentElement.classList.toggle("dark");
+
+    window.switchAuthTab = (tab) => {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("tabLogin").className = isLogin
+        ? "py-2 rounded-lg text-sm font-semibold bg-white dark:bg-royal shadow"
+        : "py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-300";
+      document.getElementById("tabRegister").className = !isLogin
+        ? "py-2 rounded-lg text-sm font-semibold bg-white dark:bg-royal shadow"
+        : "py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-300";
+    };
+
+    // Auth Events
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await loginUser(document.getElementById("loginEmail").value, document.getElementById("loginPassword").value);
+        showToast("Berhasil masuk!");
+      } catch (err) { showToast("Gagal login: " + err.message, true); }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await registerUser(
+          document.getElementById("regEmail").value,
+          document.getElementById("regPassword").value,
+          document.getElementById("regName").value,
+          document.getElementById("regRole").value
+        );
+        showToast("Akun berhasil dibuat!");
+      } catch (err) { showToast("Gagal daftar: " + err.message, true); }
+    });
+
+    window.handleGoogleLogin = async () => {
+      try { await loginWithGoogle(); showToast("Login Google berhasil!"); }
+      catch (err) { showToast("Login Google gagal: " + err.message, true); }
+    };
+
+    window.handleResetPassword = async () => {
+      const email = document.getElementById("loginEmail").value;
+      if (!email) return showToast("Masukkan email dulu di kolom Email.", true);
+      try { await resetPassword(email); showToast("Link reset password dikirim ke email!"); }
+      catch (err) { showToast(err.message, true); }
+    };
+
+    window.handleLogout = async () => {
+      clearInterval(timerInterval);
+      await logoutUser();
+      showToast("Berhasil keluar.");
+    };
+
+    // Pantau Login
+    watchAuth((session) => {
+      document.getElementById("loadingScreen").classList.add("hidden");
+      if (!session) {
+        document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+
+      currentUser = session.user;
+      currentProfile = session.profile;
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userDisplayName").textContent = currentProfile.fullName || currentUser.email;
+      document.getElementById("roleBadge").textContent = currentProfile.role || "peserta";
+
+      document.getElementById("panelAdmin").classList.add("hidden");
+      document.getElementById("panelProctor").classList.add("hidden");
+      document.getElementById("panelStudent").classList.add("hidden");
+      document.getElementById("panelExamEngine").classList.add("hidden");
+
+      if (currentProfile.role === "super_admin" || currentProfile.role === "guru") {
+        document.getElementById("panelAdmin").classList.remove("hidden");
+        loadQuestions();
+      } else if (currentProfile.role === "pengawas") {
+        document.getElementById("panelProctor").classList.remove("hidden");
+        loadProctorView();
+      } else {
+        document.getElementById("panelStudent").classList.remove("hidden");
+        document.getElementById("studentCardName").textContent = currentProfile.fullName || "Peserta";
+        document.getElementById("studentCardEmail").textContent = currentUser.email;
+      }
+    });
+
+    // Bank Soal (Admin/Guru)
+    window.openQuestionModal = () => document.getElementById("questionModal").classList.remove("hidden");
+    window.closeQuestionModal = () => document.getElementById("questionModal").classList.add("hidden");
+
+    document.getElementById("addQuestionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, "questions"), {
+          subject: document.getElementById("qSubject").value,
+          text: document.getElementById("qText").value,
+          options: {
+            A: document.getElementById("qOptA").value,
+            B: document.getElementById("qOptB").value,
+            C: document.getElementById("qOptC").value,
+            D: document.getElementById("qOptD").value
+          },
+          answer: document.getElementById("qAnswer").value,
+          createdBy: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        closeQuestionModal();
+        showToast("Soal berhasil disimpan ke Firestore!");
+        loadQuestions();
+      } catch (err) { showToast("Gagal simpan soal: " + err.message, true); }
+    });
+
+    window.loadQuestions = async () => {
+      const snap = await getDocs(collection(db, "questions"));
+      document.getElementById("statTotalQuestions").textContent = snap.size;
+      const list = document.getElementById("questionList");
+      if (snap.empty) {
+        list.innerHTML = `<p class="text-slate-500">Belum ada soal di Firestore.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      snap.forEach((docSnap, i) => {
+        const d = docSnap.data();
+        list.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-bold text-royal">${d.subject}</span>
+            <p class="font-medium mt-1">${d.text}</p>
+            <p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p>
+          </div>`;
+      });
+    };
+
+    // Proctor View
+    async function loadProctorView() {
+      const snap = await getDocs(collection(db, "exam_attempts"));
+      const box = document.getElementById("proctorList");
+      if (snap.empty) return;
+      box.innerHTML = "";
+      snap.forEach((d) => {
+        const data = d.data();
+        box.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <p class="font-bold text-sm">${data.userName || data.userEmail}</p>
+            <p class="text-xs text-emeraldok mt-1">Status: ${data.status || "Selesai"} • Skor: ${data.score ?? "-"}</p>
+          </div>`;
+      });
+    }
+
+    // Exam Engine (Peserta)
+    window.startExam = async () => {
+      const snap = await getDocs(collection(db, "questions"));
+      examQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (examQuestions.length === 0) {
+        return showToast("Belum ada soal yang dibuat oleh Guru/Admin.", true);
+      }
+      currentIndex = 0;
+      answers = {};
+      doubts = {};
+      document.getElementById("panelStudent").classList.add("hidden");
+      document.getElementById("panelExamEngine").classList.remove("hidden");
+      renderQuestion();
+      startTimer();
+    };
+
+    function startTimer() {
+      timeLeft = 1800;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+        const s = String(timeLeft % 60).padStart(2, "0");
+        document.getElementById("examTimer").textContent = `${m}:${s}`;
+        if (timeLeft <= 0) finishExam();
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = examQuestions[currentIndex];
+      document.getElementById("examProgressText").textContent = `Soal ${currentIndex + 1} dari ${examQuestions.length}`;
+      document.getElementById("questionPrompt").textContent = q.text;
+
+      const optBox = document.getElementById("questionOptions");
+      optBox.innerHTML = "";
+      ["A", "B", "C", "D"].forEach((key) => {
+        const selected = answers[q.id] === key;
+        const btn = document.createElement("button");
+        btn.className = `w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${
+          selected
+            ? "bg-royal text-white border-royal"
+            : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-royal"
+        }`;
+        btn.textContent = `${key}. ${q.options[key]}`;
+        btn.onclick = () => { answers[q.id] = key; renderQuestion(); };
+        optBox.appendChild(btn);
+      });
+
+      const nav = document.getElementById("examNavGrid");
+      nav.innerHTML = "";
+      examQuestions.forEach((item, idx) => {
+        let color = "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200";
+        if (doubts[item.id]) color = "bg-amber-500 text-white";
+        else if (answers[item.id]) color = "bg-emeraldok text-white";
+        if (idx === currentIndex) color += " ring-2 ring-royal";
+        const b = document.createElement("button");
+        b.className = `h-9 rounded-lg text-xs font-bold ${color}`;
+        b.textContent = idx + 1;
+        b.onclick = () => { currentIndex = idx; renderQuestion(); };
+        nav.appendChild(b);
+      });
+    }
+
+    window.prevQuestion = () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); } };
+    window.nextQuestion = () => { if (currentIndex < examQuestions.length - 1) { currentIndex++; renderQuestion(); } };
+    window.toggleDoubt = () => {
+      const id = examQuestions[currentIndex].id;
+      doubts[id] = !doubts[id];
+      renderQuestion();
+    };
+
+    window.finishExam = async () => {
+      clearInterval(timerInterval);
+      let benar = 0;
+      examQuestions.forEach((q) => { if (answers[q.id] === q.answer) benar++; });
+      const score = Math.round((benar / examQuestions.length) * 100);
+
+      try {
+        await setDoc(doc(db, "exam_attempts", `${currentUser.uid}_${Date.now()}`), {
+          userId: currentUser.uid,
+          userName: currentProfile.fullName || currentUser.email,
+          userEmail: currentUser.email,
+          score,
+          correct: benar,
+          total: examQuestions.length,
+          status: "Selesai",
+          submittedAt: serverTimestamp()
+        });
+        showToast(`Ujian selesai! Skor kamu: ${score}`);
+      } catch (err) { showToast("Gagal simpan hasil: " + err.message, true); }
+
+      document.getElementById("panelExamEngine").classList.add("hidden");
+      document.getElementById("panelStudent").classList.remove("hidden");
+    };
+  </script>
 </body>
 </html>
