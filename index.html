@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NOVA CBT — Smart Examination Platform</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Library SheetJS untuk Import & Export Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -55,7 +57,6 @@
       <h2 class="text-lg font-bold mb-1">Selamat Datang Kembali</h2>
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Masuk menggunakan akun NOVA CBT Anda.</p>
 
-      <!-- Form Login -->
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold mb-1">Email</label>
@@ -131,12 +132,10 @@
       </div>
     </header>
 
-    <!-- CONTENT CONTAINER -->
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
 
       <!-- PANEL ADMIN / GURU / SUPER ADMIN -->
       <section id="panelAdmin" class="hidden space-y-6">
-        <!-- Kartu Statistik -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Total Soal di Firestore</p>
@@ -148,23 +147,63 @@
           </div>
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Aksi Cepat</p>
-            <button onclick="openQuestionModal()" class="mt-2 px-4 py-2 rounded-xl bg-royal text-white text-xs font-bold hover:bg-blue-700">+ Tambah Soal Baru</button>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button onclick="openQuestionModal()" class="px-3 py-2 rounded-xl bg-royal text-white text-xs font-bold hover:bg-blue-700">+ Tambah Soal</button>
+              <button onclick="downloadQuestionTemplate()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">⬇ Template Excel</button>
+            </div>
           </div>
         </div>
 
         <!-- Tab Menu Admin -->
         <div class="flex flex-wrap gap-2">
           <button id="btnTabQuestions" onclick="switchAdminTab('questions')" class="px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow">📚 Bank Soal</button>
+          <button id="btnTabResults" onclick="switchAdminTab('results')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">📊 Hasil & Nilai</button>
           <button id="btnTabUsers" onclick="switchAdminTab('users')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">👥 Manajemen Pengguna & Role</button>
         </div>
 
         <!-- Isi Tab Bank Soal -->
-        <div id="adminTabQuestions" class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
-          <div class="flex items-center justify-between mb-4">
+        <div id="adminTabQuestions" class="bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-lg">Bank Soal Live (Firestore)</h3>
-            <button onclick="loadQuestions()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">
+                ⬆ Import Excel (.xlsx/.csv)
+                <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importQuestionsFromExcel(event)" />
+              </label>
+              <button onclick="loadQuestions()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
+            </div>
           </div>
-          <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal Baru".</div>
+          <div id="questionList" class="space-y-3 text-sm text-slate-500">Belum ada soal. Klik "+ Tambah Soal" atau "Import Excel".</div>
+        </div>
+
+        <!-- Isi Tab Hasil & Nilai -->
+        <div id="adminTabResults" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-lg">Rekap Hasil & Nilai Ujian</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Unduh seluruh hasil ujian peserta dalam format Excel (.xlsx).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Nilai Excel</button>
+              <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="py-3 pr-4">Nama Peserta</th>
+                  <th class="py-3 pr-4">Email</th>
+                  <th class="py-3 pr-4">Benar / Total</th>
+                  <th class="py-3 pr-4">Skor</th>
+                  <th class="py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                <tr><td colspan="5" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- Isi Tab Manajemen Pengguna (Super Admin) -->
@@ -294,13 +333,13 @@
     let currentUser = null;
     let currentProfile = null;
     let examQuestions = [];
+    let cachedResults = [];
     let currentIndex = 0;
     let answers = {};
     let doubts = {};
     let timerInterval = null;
     let timeLeft = 1800;
 
-    // UI Helper
     const showToast = (msg, isError = false) => {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -314,16 +353,19 @@
 
     // Tab Admin
     window.switchAdminTab = (tab) => {
-      const isQ = tab === "questions";
-      document.getElementById("adminTabQuestions").classList.toggle("hidden", !isQ);
-      document.getElementById("adminTabUsers").classList.toggle("hidden", isQ);
-      document.getElementById("btnTabQuestions").className = isQ
-        ? "px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow"
-        : "px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
-      document.getElementById("btnTabUsers").className = !isQ
-        ? "px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow"
-        : "px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
-      if (!isQ) loadUsers();
+      const activeCls = "px-4 py-2 rounded-xl text-xs font-bold bg-royal text-white shadow";
+      const idleCls = "px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+
+      document.getElementById("adminTabQuestions").classList.toggle("hidden", tab !== "questions");
+      document.getElementById("adminTabResults").classList.toggle("hidden", tab !== "results");
+      document.getElementById("adminTabUsers").classList.toggle("hidden", tab !== "users");
+
+      document.getElementById("btnTabQuestions").className = tab === "questions" ? activeCls : idleCls;
+      document.getElementById("btnTabResults").className = tab === "results" ? activeCls : idleCls;
+      document.getElementById("btnTabUsers").className = tab === "users" ? activeCls : idleCls;
+
+      if (tab === "results") loadResults();
+      if (tab === "users") loadUsers();
     };
 
     // Auth Events
@@ -392,8 +434,7 @@
 
       if (currentProfile.role === "super_admin" || currentProfile.role === "guru") {
         document.getElementById("panelAdmin").classList.remove("hidden");
-        const isSuperAdmin = currentProfile.role === "super_admin";
-        document.getElementById("btnTabUsers").classList.toggle("hidden", !isSuperAdmin);
+        document.getElementById("btnTabUsers").classList.toggle("hidden", currentProfile.role !== "super_admin");
         loadQuestions();
         loadUsersCount();
       } else if (currentProfile.role === "pengawas") {
@@ -465,6 +506,107 @@
       });
     };
 
+    // Template & Import Soal Excel
+    window.downloadQuestionTemplate = () => {
+      const sample = [
+        {
+          MataPelajaran: "Matematika",
+          Pertanyaan: "Berapakah hasil dari 12 + 8?",
+          OpsiA: "18",
+          OpsiB: "20",
+          OpsiC: "22",
+          OpsiD: "24",
+          Kunci: "B"
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "TemplateSoal");
+      XLSX.writeFile(wb, "Template_Soal_NOVA_CBT.xlsx");
+      showToast("Template Excel berhasil diunduh!");
+    };
+
+    window.importQuestionsFromExcel = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data);
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+
+        let count = 0;
+        for (const r of rows) {
+          if (!r.Pertanyaan) continue;
+          await addDoc(collection(db, "questions"), {
+            subject: String(r.MataPelajaran || "Umum"),
+            text: String(r.Pertanyaan),
+            options: {
+              A: String(r.OpsiA ?? ""),
+              B: String(r.OpsiB ?? ""),
+              C: String(r.OpsiC ?? ""),
+              D: String(r.OpsiD ?? "")
+            },
+            answer: String(r.Kunci || "A").trim().toUpperCase(),
+            createdBy: currentUser.uid,
+            createdAt: serverTimestamp()
+          });
+          count++;
+        }
+        showToast(`${count} soal berhasil diimpor dari Excel!`);
+        loadQuestions();
+      } catch (err) {
+        showToast("Gagal impor Excel: " + err.message, true);
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    // Hasil & Export Nilai Excel
+    window.loadResults = async () => {
+      const tbody = document.getElementById("resultsTableBody");
+      tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-slate-500">Memuat hasil ujian...</td></tr>`;
+      try {
+        const snap = await getDocs(collection(db, "exam_attempts"));
+        cachedResults = snap.docs.map(d => d.data());
+        if (cachedResults.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-slate-500">Belum ada peserta yang menyelesaikan ujian.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = "";
+        cachedResults.forEach((r) => {
+          tbody.innerHTML += `
+            <tr>
+              <td class="py-3 pr-4 font-semibold">${r.userName || "-"}</td>
+              <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${r.userEmail || "-"}</td>
+              <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
+              <td class="py-3 pr-4 font-extrabold text-royal">${r.score ?? 0}</td>
+              <td class="py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">${r.status || "Selesai"}</span></td>
+            </tr>`;
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-rose-500">Gagal memuat hasil: ${err.message}</td></tr>`;
+      }
+    };
+
+    window.exportResultsToExcel = () => {
+      if (cachedResults.length === 0) return showToast("Belum ada data nilai untuk diekspor.", true);
+      const exportData = cachedResults.map((r, i) => ({
+        No: i + 1,
+        NamaPeserta: r.userName || "-",
+        Email: r.userEmail || "-",
+        Benar: r.correct ?? 0,
+        TotalSoal: r.total ?? 0,
+        Skor: r.score ?? 0,
+        Status: r.status || "Selesai"
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "NilaiUjian");
+      XLSX.writeFile(wb, "Rekap_Nilai_NOVA_CBT.xlsx");
+      showToast("File Rekap_Nilai_NOVA_CBT.xlsx berhasil diunduh!");
+    };
+
     // Manajemen Pengguna (Super Admin)
     async function loadUsersCount() {
       try {
@@ -514,9 +656,7 @@
         await updateDoc(doc(db, "users", uid), { role: newRole });
         showToast(`Role berhasil diubah menjadi ${newRole}!`);
         loadUsers();
-      } catch (err) {
-        showToast("Gagal mengubah role: " + err.message, true);
-      }
+      } catch (err) { showToast("Gagal mengubah role: " + err.message, true); }
     };
 
     // Proctor View
