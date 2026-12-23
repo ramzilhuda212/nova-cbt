@@ -27,10 +27,10 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
     .hidden { display: none !important; }
     @media print {
-      header, #btnStartExam, #examLobbyInfo, #recoveryBanner, #offlineBanner, #fullscreenBanner, #examAnnouncementBanner, .no-print { display: none !important; }
+      header, #btnStartExam, #examLobbyInfo, #recoveryBanner, #offlineBanner, #fullscreenBanner, #examAnnouncementBanner, #btnBackToTop, .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
@@ -47,6 +47,9 @@
     <span>⚠ Anda keluar dari mode layar penuh.</span>
     <button onclick="enterFullscreen()" class="px-3 py-1 rounded-lg bg-slate-950 text-white hover:bg-slate-800">Kembali Fullscreen</button>
   </div>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button id="btnBackToTop" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="no-print hidden fixed bottom-16 right-5 z-40 w-10 h-10 rounded-full bg-royal hover:bg-blue-700 text-white shadow-xl flex items-center justify-center font-bold text-lg transition" title="Kembali ke Atas">↑</button>
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-xl font-medium text-sm text-white bg-royal"></div>
@@ -149,6 +152,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2 md:gap-3">
+        <span id="netStatusBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">● Online</span>
         <span id="userDisplayName" class="hidden sm:inline text-sm font-medium text-slate-600 dark:text-slate-300"></span>
         <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Tema">🌓</button>
         <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Keluar</button>
@@ -163,6 +167,7 @@
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Total Soal di Firestore</p>
             <h2 id="statTotalQuestions" class="text-3xl font-extrabold mt-1 text-royal">0</h2>
+            <p id="statImageQuestionsMeta" class="text-[11px] text-slate-400 mt-1">0 soal bergambar • 0 teks saja</p>
           </div>
           <div class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
             <p class="text-xs text-slate-500 dark:text-slate-400">Total Pengguna Terdaftar</p>
@@ -195,6 +200,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="copyAllFilteredQuestions()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Semua</button>
+              <button onclick="copyQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
               <button onclick="toggleShowAnswerKeys()" id="btnToggleKeys" class="px-3 py-1.5 rounded-xl bg-purple-500/15 text-purple-500 hover:bg-purple-500 hover:text-white text-xs font-bold transition">👁 Sembunyikan Kunci</button>
               <button onclick="exportQuestionsToExcel()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">⬇ Backup Excel</button>
               <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">
@@ -215,6 +221,7 @@
             <select id="filterSubjectSelect" onchange="renderQuestionsList()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
               <option value="ALL">Semua Mata Pelajaran</option>
             </select>
+            <button type="button" onclick="resetQuestionFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
           </div>
 
           <!-- Ringkasan Jumlah Soal per Mata Pelajaran -->
@@ -350,7 +357,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="font-bold text-lg">Rekap Hasil &amp; Nilai Ujian</h3>
-                <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Termasuk catatan pindah tab &amp; export Excel (.xlsx).</p>
+                <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Rata-rata pindah tab: 0x • Export Excel (.xlsx).</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="copyResultsSummary()" class="px-3 py-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Rekap</button>
@@ -376,6 +383,7 @@
                 <option value="tab_desc">Urutkan: Pindah Tab Terbanyak</option>
                 <option value="name_asc">Urutkan: Nama (A-Z)</option>
               </select>
+              <button type="button" onclick="resetResultFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
             </div>
 
             <div class="overflow-x-auto">
@@ -450,6 +458,7 @@
                 <option value="pengawas">Pengawas Ujian</option>
                 <option value="super_admin">Super Admin</option>
               </select>
+              <button type="button" onclick="resetUserFilters()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-sm">
@@ -549,7 +558,7 @@
           <ul class="list-disc pl-5 mt-2 text-sm text-slate-600 dark:text-slate-300 space-y-1">
             <li>Setiap jawaban otomatis tersimpan (<strong>Auto-save &amp; Recovery</strong>) di perangkat Anda.</li>
             <li>Urutan soal &amp; pilihan jawaban diacak secara otomatis (<strong>Smart Randomization</strong>).</li>
-            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> untuk memilih jawaban &amp; panah <strong>← / →</strong> untuk pindah soal.</li>
+            <li>Di komputer/laptop, gunakan tombol <strong>A / B / C / D</strong> pilih jawaban, <strong>R</strong> tandai ragu-ragu, &amp; panah <strong>← / →</strong> pindah soal.</li>
             <li>Jangan berpindah tab atau keluar dari halaman ujian; sistem mencatat aktivitas tersebut sebagai indikator untuk Pengawas.</li>
           </ul>
         </div>
@@ -609,7 +618,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
               <button onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">← Sebelumnya</button>
-              <button onclick="toggleDoubt()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-500 text-sm font-semibold">Ragu-ragu</button>
+              <button onclick="toggleDoubt()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-500 text-sm font-semibold">Ragu-ragu (R)</button>
               <button onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-royal text-white text-sm font-semibold">Berikutnya →</button>
             </div>
           </div>
@@ -628,7 +637,7 @@
             <button onclick="jumpToUnanswered()" class="w-full py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">↦ Lompat ke Belum Dijawab</button>
             <button onclick="jumpToDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Lompat ke Ragu-ragu</button>
             <button onclick="clearAllDoubts()" class="w-full py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset Semua Ragu-ragu</button>
-            <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D pilih opsi, ←/→ pindah soal.</p>
+            <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D opsi, R ragu-ragu, ←/→ soal.</p>
           </div>
         </div>
       </section>
@@ -743,6 +752,11 @@
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
 
+    window.addEventListener("scroll", () => {
+      const btn = document.getElementById("btnBackToTop");
+      if (btn) btn.classList.toggle("hidden", window.scrollY < 400);
+    });
+
     function formatTimestamp(ts) {
       if (!ts) return "-";
       try {
@@ -770,6 +784,25 @@
       const btn = document.getElementById("btnToggleKeys");
       if (btn) btn.textContent = showAnswerKeys ? "👁 Sembunyikan Kunci" : "👁 Tampilkan Kunci";
       renderQuestionsList();
+    };
+
+    window.resetQuestionFilters = () => {
+      document.getElementById("searchQuestionInput").value = "";
+      document.getElementById("filterSubjectSelect").value = "ALL";
+      renderQuestionsList();
+    };
+
+    window.resetResultFilters = () => {
+      document.getElementById("searchResultInput").value = "";
+      document.getElementById("filterPassSelect").value = "ALL";
+      document.getElementById("sortResultSelect").value = "score_desc";
+      renderResultsTable();
+    };
+
+    window.resetUserFilters = () => {
+      document.getElementById("searchUserInput").value = "";
+      document.getElementById("filterRoleSelect").value = "ALL";
+      renderUsersTable();
     };
 
     window.copyText = async (txt, label = "Teks") => {
@@ -800,6 +833,21 @@
         await navigator.clipboard.writeText(formatted);
         showToast(`${filtered.length} soal berhasil disalin ke clipboard!`);
       } catch (_) { showToast("Gagal menyalin semua soal.", true); }
+    };
+
+    window.copyQuestionsAsJson = async () => {
+      if (allQuestionsCache.length === 0) return showToast("Belum ada soal untuk disalin.", true);
+      const payload = allQuestionsCache.map(q => ({
+        subject: q.subject || "Umum",
+        text: q.text || "",
+        imageUrl: q.imageUrl || "",
+        options: q.options || { A: "", B: "", C: "", D: "" },
+        answer: q.answer || "A"
+      }));
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+        showToast(`${payload.length} soal berhasil disalin dalam format JSON!`);
+      } catch (_) { showToast("Gagal menyalin JSON.", true); }
     };
 
     window.toggleNavPanel = () => {
@@ -881,7 +929,17 @@
 
     const updateOnlineStatus = () => {
       const banner = document.getElementById("offlineBanner");
+      const badge = document.getElementById("netStatusBadge");
       if (banner) banner.classList.toggle("hidden", navigator.onLine);
+      if (badge) {
+        if (navigator.onLine) {
+          badge.textContent = "● Online";
+          badge.className = "hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok";
+        } else {
+          badge.textContent = "● Offline";
+          badge.className = "hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-500";
+        }
+      }
     };
     window.addEventListener("online", () => {
       updateOnlineStatus();
@@ -923,6 +981,8 @@
         answers[q.id] = originalKey;
         saveExamSession();
         renderQuestion();
+      } else if (key === "R") {
+        toggleDoubt();
       } else if (e.key === "ArrowRight") nextQuestion();
       else if (e.key === "ArrowLeft") prevQuestion();
     });
@@ -974,10 +1034,17 @@
           annBanner.classList.add("hidden");
         }
       }
+      updateResultsSubtitle();
+    }
+
+    function updateResultsSubtitle() {
       const kkmNote = document.getElementById("resultsKkmNote");
-      if (kkmNote) {
-        kkmNote.textContent = `KKM aktif: ${examSettings.kkm ?? 75} • Termasuk catatan pindah tab & export Excel (.xlsx).`;
-      }
+      if (!kkmNote) return;
+      const kkm = Number(examSettings.kkm ?? 75);
+      const avgTab = cachedResults.length
+        ? (cachedResults.reduce((acc, r) => acc + Number(r.tabSwitches ?? 0), 0) / cachedResults.length).toFixed(1)
+        : "0";
+      kkmNote.textContent = `KKM aktif: ${kkm} • Rata-rata pindah tab: ${avgTab}x • Export Excel (.xlsx).`;
     }
 
     document.getElementById("examSettingsForm").addEventListener("submit", async (e) => {
@@ -998,8 +1065,7 @@
       try {
         await setDoc(doc(db, "settings", "active_exam"), payload);
         examSettings = { ...examSettings, ...payload };
-        const kkmNote = document.getElementById("resultsKkmNote");
-        if (kkmNote) kkmNote.textContent = `KKM aktif: ${examSettings.kkm} • Termasuk catatan pindah tab & export Excel (.xlsx).`;
+        updateResultsSubtitle();
         showToast("Pengaturan ujian berhasil disimpan!");
       } catch (err) { showToast("Gagal simpan pengaturan: " + err.message, true); }
     });
@@ -1328,6 +1394,9 @@
       const snap = await getDocs(collection(db, "questions"));
       allQuestionsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById("statTotalQuestions").textContent = allQuestionsCache.length;
+      const withImg = allQuestionsCache.filter(q => (q.imageUrl || "").trim()).length;
+      const imgMeta = document.getElementById("statImageQuestionsMeta");
+      if (imgMeta) imgMeta.textContent = `${withImg} soal bergambar • ${allQuestionsCache.length - withImg} teks saja`;
 
       const subCounts = {};
       allQuestionsCache.forEach(q => {
@@ -1593,6 +1662,7 @@
           document.getElementById("statPassCount").textContent = "0";
           document.getElementById("statFailCount").textContent = "0";
         }
+        updateResultsSubtitle();
         renderTopLeaderboard();
         renderScoreDistribution();
         renderResultsTable();
