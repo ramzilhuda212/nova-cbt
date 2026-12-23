@@ -30,7 +30,7 @@
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .hidden { display: none !important; }
     @media print {
-      header, #btnStartExam, #examLobbyInfo, #recoveryBanner, #offlineBanner, .no-print { display: none !important; }
+      header, #btnStartExam, #examLobbyInfo, #recoveryBanner, #offlineBanner, #fullscreenBanner, .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
@@ -40,6 +40,12 @@
   <!-- OFFLINE BANNER -->
   <div id="offlineBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-rose-600 text-white text-center text-xs font-bold py-2 shadow-lg">
     ⚠ Koneksi internet terputus (OFFLINE). Jawabanmu tetap tersimpan otomatis di perangkat ini!
+  </div>
+
+  <!-- FULLSCREEN WARNING BANNER -->
+  <div id="fullscreenBanner" class="hidden fixed bottom-5 left-5 z-50 px-4 py-3 rounded-xl bg-amber-500 text-slate-950 shadow-xl flex items-center gap-3 text-xs font-bold">
+    <span>⚠ Anda keluar dari mode layar penuh.</span>
+    <button onclick="enterFullscreen()" class="px-3 py-1 rounded-lg bg-slate-950 text-white hover:bg-slate-800">Kembali Fullscreen</button>
   </div>
 
   <!-- TOAST NOTIFICATION -->
@@ -210,7 +216,7 @@
         <div id="adminTabSettings" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 max-w-2xl space-y-4">
           <div>
             <h3 class="font-bold text-lg">Pengaturan Paket Ujian</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, durasi waktu, nilai KKM, token keamanan, dan visibilitas nilai untuk peserta.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, durasi waktu, nilai KKM, token keamanan, mode layar penuh, dan visibilitas nilai.</p>
           </div>
           <form id="examSettingsForm" class="space-y-4">
             <div>
@@ -231,10 +237,16 @@
                 <input id="setExamToken" placeholder="Kosong = tanpa token" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
               </div>
             </div>
-            <label class="flex items-center gap-2 text-sm cursor-pointer">
-              <input id="setShowScore" type="checkbox" checked class="w-4 h-4 accent-royal" />
-              <span>Tampilkan skor, riwayat nilai & detail jawaban kepada Peserta</span>
-            </label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input id="setShowScore" type="checkbox" checked class="w-4 h-4 accent-royal" />
+                <span>Tampilkan skor, riwayat nilai & detail jawaban kepada Peserta</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input id="setRequireFullscreen" type="checkbox" class="w-4 h-4 accent-royal" />
+                <span>Wajibkan Mode Layar Penuh (<em>Fullscreen Guard</em>) saat ujian berlangsung</span>
+              </label>
+            </div>
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white text-sm font-bold transition">💾 Simpan Pengaturan Ujian</button>
           </form>
         </div>
@@ -284,6 +296,11 @@
             <!-- Filter & Sort Rekap Nilai -->
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="searchResultInput" oninput="renderResultsTable()" placeholder="🔍 Cari nama atau email peserta..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              <select id="filterPassSelect" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                <option value="ALL">Status: Semua</option>
+                <option value="PASS">Status: Lulus</option>
+                <option value="FAIL">Status: Remedial</option>
+              </select>
               <select id="sortResultSelect" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
                 <option value="score_desc">Urutkan: Nilai Tertinggi</option>
                 <option value="score_asc">Urutkan: Nilai Terendah</option>
@@ -451,6 +468,9 @@
             </div>
             <div id="questionPrompt" class="font-semibold leading-relaxed" style="font-size: 18px;"></div>
             <div id="questionOptions" class="space-y-2.5"></div>
+            <div class="flex justify-end">
+              <button onclick="clearCurrentAnswer()" class="text-xs text-slate-400 hover:text-rose-500 font-semibold transition">↺ Reset Pilihan</button>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
               <button onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">← Sebelumnya</button>
               <button onclick="toggleDoubt()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-500 text-sm font-semibold">Ragu-ragu</button>
@@ -525,7 +545,7 @@
     let optionOrders = {};
     let cachedResults = [];
     let studentHistoryCache = [];
-    let examSettings = { title: "Ujian NOVA CBT", durationMinutes: 30, kkm: 75, token: "", showScore: true };
+    let examSettings = { title: "Ujian NOVA CBT", durationMinutes: 30, kkm: 75, token: "", showScore: true, requireFullscreen: false };
     let currentIndex = 0;
     let answers = {};
     let doubts = {};
@@ -550,6 +570,22 @@
     });
     window.addEventListener("offline", updateOnlineStatus);
     updateOnlineStatus();
+
+    // Fullscreen Guard
+    window.enterFullscreen = () => {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    };
+    document.addEventListener("fullscreenchange", () => {
+      const banner = document.getElementById("fullscreenBanner");
+      if (!banner) return;
+      if (isExamActive && examSettings.requireFullscreen && !document.fullscreenElement) {
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    });
 
     window.changeFontSize = (delta) => {
       promptFontSize = Math.min(28, Math.max(14, promptFontSize + delta));
@@ -585,6 +621,7 @@
         document.getElementById("setExamKkm").value = examSettings.kkm ?? 75;
         document.getElementById("setExamToken").value = examSettings.token || "";
         document.getElementById("setShowScore").checked = examSettings.showScore !== false;
+        document.getElementById("setRequireFullscreen").checked = !!examSettings.requireFullscreen;
       }
       const metaEl = document.getElementById("studentExamMeta");
       if (metaEl) {
@@ -604,6 +641,7 @@
         kkm: Math.min(100, Math.max(0, parseInt(document.getElementById("setExamKkm").value, 10) || 75)),
         token: document.getElementById("setExamToken").value.trim().toUpperCase(),
         showScore: document.getElementById("setShowScore").checked,
+        requireFullscreen: document.getElementById("setRequireFullscreen").checked,
         updatedAt: serverTimestamp()
       };
       try {
@@ -951,7 +989,7 @@
       finally { event.target.value = ""; }
     };
 
-    // Hasil, Analitik, KKM, Analitik Butir Soal, Search, Sort, Review Detail & Export Excel
+    // Hasil, Analitik, KKM, Filter Lulus/Remedial, Analitik Butir Soal & Export Excel
     function renderItemAnalysis() {
       const box = document.getElementById("itemAnalysisList");
       if (!box) return;
@@ -1016,14 +1054,18 @@
     window.renderResultsTable = () => {
       const tbody = document.getElementById("resultsTableBody");
       const search = (document.getElementById("searchResultInput")?.value || "").toLowerCase();
+      const filterPass = document.getElementById("filterPassSelect")?.value || "ALL";
       const sortMode = document.getElementById("sortResultSelect")?.value || "score_desc";
       const kkm = Number(examSettings.kkm ?? 75);
 
-      let list = cachedResults.filter(r =>
-        !search ||
-        (r.userName || "").toLowerCase().includes(search) ||
-        (r.userEmail || "").toLowerCase().includes(search)
-      );
+      let list = cachedResults.filter(r => {
+        const matchSearch = !search ||
+          (r.userName || "").toLowerCase().includes(search) ||
+          (r.userEmail || "").toLowerCase().includes(search);
+        const passed = Number(r.score ?? 0) >= kkm;
+        const matchPass = filterPass === "ALL" || (filterPass === "PASS" && passed) || (filterPass === "FAIL" && !passed);
+        return matchSearch && matchPass;
+      });
 
       if (sortMode === "score_desc") list.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
       else if (sortMode === "score_asc") list.sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
@@ -1239,7 +1281,7 @@
       } catch (err) { box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`; }
     }
 
-    // Exam Engine (Peserta) dengan Acak Soal, Acak Opsi, & Progress Bar Visual
+    // Exam Engine (Peserta) dengan Acak Soal, Acak Opsi, Fullscreen Guard & Progress Bar Visual
     window.startExam = async () => {
       const key = getStorageKey();
       const savedRaw = key ? localStorage.getItem(key) : null;
@@ -1273,6 +1315,8 @@
       }
 
       isExamActive = true;
+      if (examSettings.requireFullscreen) enterFullscreen();
+
       const badge = document.getElementById("integrityBadge");
       if (tabSwitches > 0) { badge.classList.remove("hidden"); badge.textContent = `⚠ Pindah Tab: ${tabSwitches}`; }
       else badge.classList.add("hidden");
@@ -1354,6 +1398,14 @@
       });
     }
 
+    window.clearCurrentAnswer = () => {
+      const q = examQuestions[currentIndex];
+      if (!q || !answers[q.id]) return;
+      delete answers[q.id];
+      saveExamSession();
+      renderQuestion();
+    };
+
     window.prevQuestion = () => { if (currentIndex > 0) { currentIndex--; saveExamSession(); renderQuestion(); } };
     window.nextQuestion = () => { if (currentIndex < examQuestions.length - 1) { currentIndex++; saveExamSession(); renderQuestion(); } };
     window.toggleDoubt = () => { doubts[examQuestions[currentIndex].id] = !doubts[examQuestions[currentIndex].id]; saveExamSession(); renderQuestion(); };
@@ -1367,6 +1419,9 @@
         if (!confirm(msg)) return;
       }
       clearInterval(timerInterval); clearInterval(heartbeatInterval); isExamActive = false;
+      document.getElementById("fullscreenBanner").classList.add("hidden");
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+
       let benar = 0;
       const reviewDetails = examQuestions.map((q) => {
         const selected = answers[q.id] || "";
