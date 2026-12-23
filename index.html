@@ -207,6 +207,7 @@
             <div class="no-print flex flex-wrap items-center gap-2">
               <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">🖨 Cetak / PDF</button>
               <button onclick="copyAllFilteredQuestions()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Semua</button>
+              <button onclick="copyFilteredQuestionsBrief()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📋 Salin Ringkas</button>
               <button onclick="copySubjectSummary()" class="px-3 py-1.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">📋 Daftar Mapel</button>
               <button onclick="copyQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
               <button onclick="downloadQuestionsAsJson()" class="px-3 py-1.5 rounded-xl bg-indigo-500 text-white hover:bg-indigo-600 text-xs font-bold transition">⬇ .JSON</button>
@@ -283,9 +284,10 @@
               <h3 class="font-bold text-lg">Pengaturan Paket Ujian</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, jadwal, batas percobaan, durasi, KKM, token, pengumuman, dan mode layar penuh.</p>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <a href="index.html" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">↗ Tab Baru</a>
-              <button type="button" onclick="copyExamLink()" class="px-3 py-1.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🔗 Salin Link Ujian</button>
+              <button type="button" onclick="copyExamInvite()" class="px-3 py-1.5 rounded-xl bg-emeraldok/15 text-emeraldok hover:bg-emeraldok hover:text-white text-xs font-bold transition">📤 Link + Token</button>
+              <button type="button" onclick="copyExamLink()" class="px-3 py-1.5 rounded-xl bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">🔗 Salin Link</button>
             </div>
           </div>
           <form id="examSettingsForm" class="space-y-4">
@@ -295,7 +297,8 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Pengumuman / Catatan di Lobby Peserta (Opsional)</label>
-              <textarea id="setExamAnnouncement" rows="2" placeholder="Misal: Kerjakan dengan jujur. Jika terjadi kendala teknis, segera hubungi pengawas." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></textarea>
+              <textarea id="setExamAnnouncement" rows="2" oninput="updateAnnouncementCounter(this.value)" placeholder="Misal: Kerjakan dengan jujur. Jika terjadi kendala teknis, segera hubungi pengawas." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></textarea>
+              <p id="announcementCounter" class="text-[11px] text-slate-400 text-right mt-0.5">0 karakter</p>
             </div>
             <div class="space-y-2">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -342,7 +345,7 @@
                 <span>Wajibkan Mode Layar Penuh (<em>Fullscreen Guard</em>) saat ujian berlangsung</span>
               </label>
             </div>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white text-sm font-bold transition">💾 Simpan Pengaturan Ujian</button>
+            <button id="btnSaveSettings" type="submit" class="px-5 py-2.5 rounded-xl bg-royal hover:bg-blue-700 text-white text-sm font-bold transition">💾 Simpan Pengaturan Ujian</button>
           </form>
         </div>
 
@@ -620,9 +623,10 @@
             </div>
             <p id="studentScheduleMeta" class="hidden text-[11px] mt-2 opacity-90"></p>
             <p id="studentStartCountdown" class="hidden text-xs font-bold mt-2 bg-black/25 inline-block px-3 py-1 rounded-full"></p>
+            <p id="studentPrintDate" class="hidden print:block text-[10px] mt-2 opacity-80"></p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2 no-print">
-            <button onclick="window.print()" class="px-4 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">🖨 Cetak Kartu</button>
+            <button onclick="printStudentCard()" class="px-4 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">🖨 Cetak Kartu</button>
             <button id="btnStartExam" onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
           </div>
         </div>
@@ -654,8 +658,11 @@
               <span id="studentHistoryCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal">0 Selesai</span>
             </div>
             <div class="flex items-center gap-2 no-print">
-              <input id="searchStudentHistoryInput" oninput="renderStudentHistory()" placeholder="🔍 Filter judul ujian..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
-              <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak / PDF</button>
+              <div class="relative">
+                <input id="searchStudentHistoryInput" oninput="renderStudentHistory()" placeholder="🔍 Filter judul ujian..." class="px-3 pr-7 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+                <button type="button" onclick="clearInput('searchStudentHistoryInput', renderStudentHistory)" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
+              </div>
+              <button onclick="printStudentCard()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak / PDF</button>
             </div>
           </div>
           <div id="studentHistoryList" class="text-sm text-slate-500">Memuat riwayat ujian...</div>
@@ -817,13 +824,15 @@
 
   <!-- MODAL DETAIL REVIEW JAWABAN (ADMIN & PESERTA) -->
   <div id="reviewModal" onclick="if(event.target===this) closeReviewModal()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto border border-slate-200 dark:border-slate-700/60 shadow-2xl">
+    <div id="reviewModalCard" class="w-full max-w-2xl bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto border border-slate-200 dark:border-slate-700/60 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
         <div>
           <h3 id="reviewModalTitle" class="font-extrabold text-lg">Detail Jawaban Peserta</h3>
           <p id="reviewModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
         <div class="flex items-center gap-1.5 no-print">
+          <button type="button" onclick="scrollReviewModal('top')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition" title="Ke Atas">↑</button>
+          <button type="button" onclick="scrollReviewModal('bottom')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition" title="Ke Bawah">↓</button>
           <button type="button" onclick="copyReviewCsvLine()" class="px-2.5 py-1 rounded-lg bg-emeraldok/15 text-emeraldok hover:bg-emeraldok hover:text-white text-xs font-bold transition" title="Salin 1 baris CSV">CSV</button>
           <button type="button" onclick="copyReviewSummary()" class="px-2.5 py-1 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin</button>
           <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak</button>
@@ -872,6 +881,7 @@
     let currentReviewMode = "ALL";
     let isSubmittingExam = false;
     let isSavingQuestion = false;
+    let isSavingSettings = false;
     let examSettings = {
       title: "Ujian NOVA CBT",
       announcement: "",
@@ -898,6 +908,37 @@
     let warnedFiveMin = false;
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
+
+    window.scrollReviewModal = (pos) => {
+      const card = document.getElementById("reviewModalCard");
+      if (!card) return;
+      card.scrollTo({ top: pos === "top" ? 0 : card.scrollHeight, behavior: "smooth" });
+    };
+
+    window.printStudentCard = () => {
+      const el = document.getElementById("studentPrintDate");
+      if (el) el.textContent = `Dicetak pada: ${new Date().toLocaleString("id-ID")}`;
+      window.print();
+    };
+
+    window.updateAnnouncementCounter = (val = "") => {
+      const el = document.getElementById("announcementCounter");
+      if (el) el.textContent = `${val.length} karakter`;
+    };
+
+    window.copyExamInvite = async () => {
+      const title = document.getElementById("setExamTitle")?.value.trim() || examSettings.title || "NOVA CBT";
+      const token = document.getElementById("setExamToken")?.value.trim().toUpperCase() || examSettings.token || "";
+      const text = [
+        `📝 *${title}*`,
+        `Link Ujian: ${window.location.href}`,
+        token ? `Token: *${token}*` : `Token: (Tanpa Token)`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Link ujian & token berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin undangan ujian.", true); }
+    };
 
     window.updateQuestionCharCounter = (val = "") => {
       const el = document.getElementById("qTextCounter");
@@ -1266,6 +1307,16 @@
       } catch (_) { showToast("Gagal menyalin semua soal.", true); }
     };
 
+    window.copyFilteredQuestionsBrief = async () => {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) return showToast("Tidak ada soal untuk disalin.", true);
+      const formatted = filtered.map((q, i) => `${i + 1}. [${q.subject || "Umum"}] ${q.text || ""}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(formatted);
+        showToast(`${filtered.length} soal (ringkas) berhasil disalin!`);
+      } catch (_) { showToast("Gagal menyalin daftar ringkas.", true); }
+    };
+
     window.copySelectedQuestions = async () => {
       const list = allQuestionsCache.filter(q => selectedQuestionIds.has(q.id));
       if (list.length === 0) return showToast("Belum ada soal terpilih.", true);
@@ -1606,7 +1657,9 @@
       const titleEl = document.getElementById("setExamTitle");
       if (titleEl) {
         titleEl.value = examSettings.title || "Ujian NOVA CBT";
-        document.getElementById("setExamAnnouncement").value = examSettings.announcement || "";
+        const ann = examSettings.announcement || "";
+        document.getElementById("setExamAnnouncement").value = ann;
+        updateAnnouncementCounter(ann);
         document.getElementById("setExamStart").value = examSettings.startTime || "";
         document.getElementById("setExamEnd").value = examSettings.endTime || "";
         document.getElementById("setExamDuration").value = examSettings.durationMinutes || 30;
@@ -1667,6 +1720,7 @@
 
     document.getElementById("examSettingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSavingSettings) return;
       let cleanToken = document.getElementById("setExamToken").value.trim().toUpperCase();
       if (/\s/.test(cleanToken)) {
         cleanToken = cleanToken.replace(/\s+/g, "");
@@ -1676,25 +1730,37 @@
       if (cleanToken && cleanToken.length < 4 && !confirm("Token kurang dari 4 karakter (mudah ditebak). Tetap simpan pengaturan?")) {
         return;
       }
+      const kkmVal = Math.min(100, Math.max(0, parseInt(document.getElementById("setExamKkm").value, 10) || 75));
+      if ((kkmVal < 50 || kkmVal > 95) && !confirm(`Nilai KKM diatur ke ${kkmVal}. Apakah sudah sesuai standar ketuntasan yang diinginkan?`)) {
+        return;
+      }
       const payload = {
         title: document.getElementById("setExamTitle").value.trim(),
         announcement: document.getElementById("setExamAnnouncement").value.trim(),
         startTime: document.getElementById("setExamStart").value || "",
         endTime: document.getElementById("setExamEnd").value || "",
         durationMinutes: Math.max(1, parseInt(document.getElementById("setExamDuration").value, 10) || 30),
-        kkm: Math.min(100, Math.max(0, parseInt(document.getElementById("setExamKkm").value, 10) || 75)),
+        kkm: kkmVal,
         maxAttempts: Math.max(1, parseInt(document.getElementById("setMaxAttempts").value, 10) || 1),
         token: cleanToken,
         showScore: document.getElementById("setShowScore").checked,
         requireFullscreen: document.getElementById("setRequireFullscreen").checked,
         updatedAt: serverTimestamp()
       };
+      const btn = document.getElementById("btnSaveSettings");
+      isSavingSettings = true;
+      if (btn) { btn.disabled = true; btn.textContent = "Menyimpan..."; }
       try {
         await setDoc(doc(db, "settings", "active_exam"), payload);
         examSettings = { ...examSettings, ...payload };
         updateResultsSubtitle();
         showToast("Pengaturan ujian berhasil disimpan!");
-      } catch (err) { showToast("Gagal simpan pengaturan: " + err.message, true); }
+      } catch (err) {
+        showToast("Gagal simpan pengaturan: " + err.message, true);
+      } finally {
+        isSavingSettings = false;
+        if (btn) { btn.disabled = false; btn.textContent = "💾 Simpan Pengaturan Ujian"; }
+      }
     });
 
     function saveExamSession() {
@@ -2660,7 +2726,8 @@
     };
 
     window.clearAllLiveSessions = async () => {
-      if (!confirm("Yakin ingin mereset SEMUA sesi peserta yang tampil di monitoring Live?")) return;
+      if (proctorLiveCache.length === 0) return showToast("Tidak ada sesi Live aktif saat ini.");
+      if (!confirm(`Yakin ingin mereset SEMUA (${proctorLiveCache.length}) sesi peserta di monitoring Live?`)) return;
       try {
         const snap = await getDocs(collection(db, "live_sessions"));
         for (const d of snap.docs) await deleteDoc(doc(db, "live_sessions", d.id));
@@ -2794,11 +2861,12 @@
       box.innerHTML = filtered.map(({ r, idx }) => {
         const score = Number(r.score ?? 0);
         const passed = score >= kkm;
+        const acc = r.total ? Math.round(((r.correct ?? 0) / r.total) * 100) : 0;
         return `
         <div class="p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
           <div>
             <p class="font-bold text-sm"><span class="px-1.5 py-0.5 mr-1.5 rounded bg-royal/15 text-royal text-[10px]">#${idx + 1}</span>${r.examTitle || examSettings.title || "Ujian NOVA CBT"}</p>
-            <p class="text-xs text-slate-500 mt-0.5">Benar: ${r.correct ?? 0} / ${r.total ?? 0} • ${formatTimestamp(r.submittedAt)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">Benar: ${r.correct ?? 0} / ${r.total ?? 0} (${acc}%) • ${formatTimestamp(r.submittedAt)}</p>
           </div>
           <div class="flex items-center gap-3">
             ${examSettings.showScore !== false ? `
