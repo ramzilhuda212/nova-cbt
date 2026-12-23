@@ -227,15 +227,18 @@
               <label class="block text-xs font-semibold mb-1">Pengumuman / Catatan di Lobby Peserta (Opsional)</label>
               <textarea id="setExamAnnouncement" rows="2" placeholder="Misal: Kerjakan dengan jujur. Jika terjadi kendala teknis, segera hubungi pengawas." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></textarea>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">Jadwal Mulai (Opsional)</label>
-                <input id="setExamStart" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+            <div class="space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Jadwal Mulai (Opsional)</label>
+                  <input id="setExamStart" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Jadwal Tutup (Opsional)</label>
+                  <input id="setExamEnd" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Jadwal Tutup (Opsional)</label>
-                <input id="setExamEnd" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
-              </div>
+              <button type="button" onclick="resetScheduleInputs()" class="text-[11px] font-bold text-rose-500 hover:underline">↺ Reset Jadwal Mulai &amp; Tutup</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
@@ -369,13 +372,24 @@
         </div>
 
         <!-- Isi Tab Manajemen Pengguna (Super Admin) -->
-        <div id="adminTabUsers" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div id="adminTabUsers" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-bold text-lg">Manajemen Pengguna & Hak Akses</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Ubah peran pengguna menjadi Guru, Pengawas, atau Super Admin.</p>
             </div>
             <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
+          </div>
+          <!-- Pencarian & Filter Role Pengguna -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+            <select id="filterRoleSelect" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+              <option value="ALL">Semua Role</option>
+              <option value="peserta">Peserta Ujian</option>
+              <option value="guru">Admin / Guru</option>
+              <option value="pengawas">Pengawas Ujian</option>
+              <option value="super_admin">Super Admin</option>
+            </select>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -432,7 +446,11 @@
             <p class="text-xs uppercase tracking-wider opacity-80">Kartu Peserta Digital</p>
             <h2 id="studentCardName" class="text-2xl font-extrabold mt-1">Peserta Ujian</h2>
             <p id="studentCardEmail" class="text-sm opacity-90"></p>
-            <p id="studentExamMeta" class="text-xs mt-2 font-semibold bg-white/20 inline-block px-3 py-1 rounded-full">Ujian Aktif • 30 Menit</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <p id="studentExamMeta" class="text-xs font-semibold bg-white/20 inline-block px-3 py-1 rounded-full">Ujian Aktif • 30 Menit</p>
+              <p id="studentAttemptMeta" class="text-xs font-semibold bg-white/20 inline-block px-3 py-1 rounded-full">Percobaan: 0 / 1</p>
+            </div>
+            <p id="studentScheduleMeta" class="hidden text-[11px] mt-2 opacity-90"></p>
           </div>
           <button id="btnStartExam" onclick="startExam()" class="px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg">Mulai Ujian Sekarang →</button>
         </div>
@@ -576,6 +594,7 @@
     let currentUser = null;
     let currentProfile = null;
     let allQuestionsCache = [];
+    let allUsersCache = [];
     let examQuestions = [];
     let optionOrders = {};
     let cachedResults = [];
@@ -621,6 +640,13 @@
         setTimeout(() => { osc.stop(); ctx.close(); }, 350);
       } catch (_) {}
     }
+
+    // Reset Input Jadwal
+    window.resetScheduleInputs = () => {
+      document.getElementById("setExamStart").value = "";
+      document.getElementById("setExamEnd").value = "";
+      showToast("Jadwal dikosongkan. Klik Simpan Pengaturan untuk menerapkan.");
+    };
 
     // Peringatan jika peserta tidak sengaja menutup/refresh tab saat ujian berlangsung
     window.addEventListener("beforeunload", (e) => {
@@ -702,6 +728,17 @@
       if (metaEl) {
         metaEl.textContent = `${examSettings.title || "Ujian Aktif"} • ${examSettings.durationMinutes || 30} Menit${examSettings.token ? " • Perlu Token" : ""}`;
       }
+      const schedEl = document.getElementById("studentScheduleMeta");
+      if (schedEl) {
+        if (examSettings.startTime || examSettings.endTime) {
+          const s = examSettings.startTime ? new Date(examSettings.startTime).toLocaleString("id-ID") : "Sekarang";
+          const e = examSettings.endTime ? new Date(examSettings.endTime).toLocaleString("id-ID") : "Tanpa batas";
+          schedEl.textContent = `🗓 Jadwal: ${s} — ${e}`;
+          schedEl.classList.remove("hidden");
+        } else {
+          schedEl.classList.add("hidden");
+        }
+      }
       const annBanner = document.getElementById("examAnnouncementBanner");
       const annText = document.getElementById("examAnnouncementText");
       if (annBanner && annText) {
@@ -782,6 +819,8 @@
       const banner = document.getElementById("recoveryBanner");
       const btn = document.getElementById("btnStartExam");
       const maxAtt = Number(examSettings.maxAttempts || 1);
+      const attEl = document.getElementById("studentAttemptMeta");
+      if (attEl) attEl.textContent = `Percobaan: ${studentHistoryCache.length} / ${maxAtt}`;
       if (!saved && studentHistoryCache.length >= maxAtt && currentProfile?.role === "peserta") {
         banner.classList.add("hidden");
         btn.disabled = true;
@@ -1337,7 +1376,7 @@
       showToast("File Rekap_Nilai_NOVA_CBT.xlsx berhasil diunduh!");
     };
 
-    // Manajemen Pengguna (Super Admin)
+    // Manajemen Pengguna (Super Admin) dengan Pencarian & Filter Role
     async function loadUsersCount() {
       try { document.getElementById("statTotalUsers").textContent = (await getDocs(collection(db, "users"))).size; } catch (_) {}
     }
@@ -1347,26 +1386,46 @@
       tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-slate-500">Memuat daftar pengguna...</td></tr>`;
       try {
         const snap = await getDocs(collection(db, "users"));
-        document.getElementById("statTotalUsers").textContent = snap.size;
-        tbody.innerHTML = "";
-        snap.forEach((docSnap) => {
-          const u = docSnap.data(); const role = u.role || "peserta";
-          tbody.innerHTML += `
-            <tr>
-              <td class="py-3 pr-4 font-semibold">${u.fullName || "-"}</td>
-              <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${u.email || "-"}</td>
-              <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:text-cyan-300 uppercase">${role}</span></td>
-              <td class="py-3">
-                <select onchange="changeUserRole('${docSnap.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold outline-none">
-                  <option value="peserta" ${role === 'peserta' ? 'selected' : ''}>Peserta Ujian</option>
-                  <option value="guru" ${role === 'guru' ? 'selected' : ''}>Admin / Guru</option>
-                  <option value="pengawas" ${role === 'pengawas' ? 'selected' : ''}>Pengawas Ujian</option>
-                  <option value="super_admin" ${role === 'super_admin' ? 'selected' : ''}>Super Admin</option>
-                </select>
-              </td>
-            </tr>`;
-        });
+        allUsersCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById("statTotalUsers").textContent = allUsersCache.length;
+        renderUsersTable();
       } catch (err) { tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-rose-500">${err.message}</td></tr>`; }
+    };
+
+    window.renderUsersTable = () => {
+      const tbody = document.getElementById("userTableBody");
+      const search = (document.getElementById("searchUserInput")?.value || "").toLowerCase();
+      const filterRole = document.getElementById("filterRoleSelect")?.value || "ALL";
+      const list = allUsersCache.filter(u => {
+        const role = u.role || "peserta";
+        const matchSearch = !search ||
+          (u.fullName || "").toLowerCase().includes(search) ||
+          (u.email || "").toLowerCase().includes(search);
+        const matchRole = filterRole === "ALL" || role === filterRole;
+        return matchSearch && matchRole;
+      });
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-slate-500">Tidak ada pengguna yang cocok.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = "";
+      list.forEach((u) => {
+        const role = u.role || "peserta";
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-3 pr-4 font-semibold">${u.fullName || "-"}</td>
+            <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${u.email || "-"}</td>
+            <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:text-cyan-300 uppercase">${role}</span></td>
+            <td class="py-3">
+              <select onchange="changeUserRole('${u.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold outline-none">
+                <option value="peserta" ${role === 'peserta' ? 'selected' : ''}>Peserta Ujian</option>
+                <option value="guru" ${role === 'guru' ? 'selected' : ''}>Admin / Guru</option>
+                <option value="pengawas" ${role === 'pengawas' ? 'selected' : ''}>Pengawas Ujian</option>
+                <option value="super_admin" ${role === 'super_admin' ? 'selected' : ''}>Super Admin</option>
+              </select>
+            </td>
+          </tr>`;
+      });
     };
 
     window.changeUserRole = async (uid, newRole) => {
