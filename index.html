@@ -406,7 +406,9 @@
                 </div>
               </div>
               <div class="no-print flex flex-wrap items-center gap-2">
-                <button onclick="copyAllEmailsFromResults()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Salin Email</button>
+                <button onclick="copyAllEmailsFromResults()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Semua Email</button>
+                <button onclick="copyEmailsByStatus('PASS')" class="px-3 py-2 rounded-xl bg-emeraldok/15 text-emeraldok hover:bg-emeraldok hover:text-white text-xs font-bold transition">📧 Email Lulus</button>
+                <button onclick="copyEmailsByStatus('FAIL')" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">📧 Email Remedial</button>
                 <button onclick="copyResultsSummary()" class="px-3 py-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Rekap</button>
                 <button onclick="copyResultsAsJson()" class="px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
                 <button onclick="exportResultsToJson()" class="px-3 py-2 rounded-xl bg-indigo-500 text-white hover:bg-indigo-600 text-xs font-bold transition">⬇ .JSON</button>
@@ -588,7 +590,10 @@
         </div>
 
         <div class="p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
-          <h3 class="text-lg font-extrabold">Peserta Selesai Ujian</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold">Peserta Selesai Ujian</h3>
+            <button onclick="exportProctorDoneToExcel()" class="px-3 py-1.5 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">⬇ Export Selesai (Excel)</button>
+          </div>
           <div id="proctorList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm text-slate-500">Belum ada sesi ujian selesai.</div>
           </div>
@@ -707,6 +712,11 @@
               <h4 class="font-bold text-sm">Navigasi Soal</h4>
               <span id="navStatusSummary" class="text-[10px] font-semibold text-slate-400">Kosong: 0 • Ragu: 0</span>
             </div>
+            <select id="navFilterSelect" onchange="renderQuestion()" class="w-full px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold outline-none">
+              <option value="ALL">Tampilkan: Semua Nomor</option>
+              <option value="EMPTY">Tampilkan: Belum Dijawab</option>
+              <option value="DOUBT">Tampilkan: Ragu-ragu</option>
+            </select>
             <div class="flex gap-1.5">
               <button onclick="jumpFirstQuestion()" class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-[11px] font-bold transition">⏮ Pertama</button>
               <button onclick="jumpLastQuestion()" class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-[11px] font-bold transition">Terakhir ⏭</button>
@@ -721,9 +731,12 @@
               <button id="btnJumpUnanswered" onclick="jumpToUnanswered()" class="flex-1 py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-[11px] font-bold transition">↦ Belum Dijawab</button>
               <button onclick="jumpToLastUnanswered()" class="px-2.5 py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-[11px] font-bold transition" title="Soal terakhir yang belum dijawab">⇤</button>
             </div>
-            <button id="btnJumpDoubt" onclick="jumpToDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Lompat ke Ragu-ragu (0)</button>
+            <div class="flex gap-1.5">
+              <button id="btnJumpDoubt" onclick="jumpToDoubt()" class="flex-1 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-[11px] font-bold transition">? Ragu-ragu (0)</button>
+              <button onclick="jumpToLastDoubt()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-[11px] font-bold transition" title="Soal terakhir yang ditandai ragu-ragu">⇤</button>
+            </div>
             <button onclick="clearAllDoubts()" class="w-full py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">↺ Reset Semua Ragu-ragu</button>
-            <button onclick="finishExam()" class="w-full py-2 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">✓ Selesai &amp; Kumpulkan</button>
+            <button id="btnFinishNav" onclick="finishExam()" class="w-full py-2 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">✓ Selesai &amp; Kumpulkan</button>
             <p class="text-[10px] text-slate-400">Shortcut: A/B/C/D, R ragu, ←/→, Home/End.</p>
           </div>
         </div>
@@ -757,7 +770,10 @@
   <!-- MODAL TAMBAH / EDIT SOAL -->
   <div id="questionModal" onclick="if(event.target===this) closeQuestionModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-white dark:bg-carddark rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <h3 id="questionModalTitle" class="font-extrabold text-lg">Tambah Soal ke Firestore</h3>
+      <div class="flex items-center justify-between">
+        <h3 id="questionModalTitle" class="font-extrabold text-lg">Tambah Soal ke Firestore</h3>
+        <button type="button" onclick="shuffleModalOptions()" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition" title="Acak urutan opsi A-D beserta kunci jawabannya">🔀 Acak Opsi</button>
+      </div>
       <form id="addQuestionForm" class="space-y-3">
         <input id="qEditId" type="hidden" />
         <input id="qSubject" required placeholder="Mata Pelajaran (mis. Matematika)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -800,6 +816,7 @@
           <p id="reviewModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
         <div class="flex items-center gap-1.5 no-print">
+          <button type="button" onclick="copyReviewCsvLine()" class="px-2.5 py-1 rounded-lg bg-emeraldok/15 text-emeraldok hover:bg-emeraldok hover:text-white text-xs font-bold transition" title="Salin 1 baris CSV">CSV</button>
           <button type="button" onclick="copyReviewSummary()" class="px-2.5 py-1 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin</button>
           <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-bold transition">🖨 Cetak</button>
           <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-bold">✕</button>
@@ -845,6 +862,7 @@
     let activeReviewRecord = null;
     let activePreviewQuestion = null;
     let currentReviewMode = "ALL";
+    let isSubmittingExam = false;
     let examSettings = {
       title: "Ujian NOVA CBT",
       announcement: "",
@@ -878,6 +896,25 @@
       const trimmed = val.trim();
       const words = trimmed ? trimmed.split(/\s+/).length : 0;
       el.textContent = `${words} kata • ${val.length} karakter`;
+    };
+
+    window.shuffleModalOptions = () => {
+      const curAns = document.getElementById("qAnswer").value;
+      const items = [
+        { k: "A", val: document.getElementById("qOptA").value },
+        { k: "B", val: document.getElementById("qOptB").value },
+        { k: "C", val: document.getElementById("qOptC").value },
+        { k: "D", val: document.getElementById("qOptD").value }
+      ];
+      const shuffled = shuffleArray(items);
+      const keys = ["A", "B", "C", "D"];
+      let newAns = "A";
+      shuffled.forEach((item, idx) => {
+        document.getElementById(`qOpt${keys[idx]}`).value = item.val;
+        if (item.k === curAns) newAns = keys[idx];
+      });
+      document.getElementById("qAnswer").value = newAns;
+      showToast(`Opsi diacak! Kunci jawaban disesuaikan ke ${newAns}.`);
     };
 
     window.clearInput = (id, callback) => {
@@ -967,6 +1004,18 @@
       filterReviewDetails("ALL");
     };
 
+    window.copyReviewCsvLine = async () => {
+      if (!activeReviewRecord) return;
+      const r = activeReviewRecord;
+      const kkm = Number(examSettings.kkm ?? 75);
+      const passed = Number(r.score ?? 0) >= kkm ? "Lulus" : "Remedial";
+      const line = `"${(r.userName || "-").replace(/"/g, '""')}","${r.userEmail || "-"}",${r.correct ?? 0},${r.total ?? 0},${r.score ?? 0},${passed},${r.tabSwitches ?? 0},"${formatTimestamp(r.submittedAt)}"`;
+      try {
+        await navigator.clipboard.writeText(line);
+        showToast("1 baris CSV hasil peserta berhasil disalin!");
+      } catch (_) { showToast("Gagal menyalin CSV.", true); }
+    };
+
     window.copyReviewSummary = async () => {
       if (!activeReviewRecord) return;
       const r = activeReviewRecord;
@@ -1000,6 +1049,19 @@
       try {
         await navigator.clipboard.writeText(emails.join(", "));
         showToast(`${emails.length} email berhasil disalin!`);
+      } catch (_) { showToast("Gagal menyalin email.", true); }
+    };
+
+    window.copyEmailsByStatus = async (status) => {
+      const kkm = Number(examSettings.kkm ?? 75);
+      const emails = [...new Set(cachedResults
+        .filter(r => status === "PASS" ? Number(r.score ?? 0) >= kkm : Number(r.score ?? 0) < kkm)
+        .map(r => r.userEmail)
+        .filter(Boolean))];
+      if (emails.length === 0) return showToast(`Tidak ada peserta berstatus ${status === "PASS" ? "Lulus" : "Remedial"}.`, true);
+      try {
+        await navigator.clipboard.writeText(emails.join(", "));
+        showToast(`${emails.length} email peserta ${status === "PASS" ? "Lulus" : "Remedial"} berhasil disalin!`);
       } catch (_) { showToast("Gagal menyalin email.", true); }
     };
 
@@ -1057,6 +1119,25 @@
       XLSX.utils.book_append_sheet(wb, ws, "PesertaLive");
       XLSX.writeFile(wb, "Monitoring_Live_NOVA_CBT.xlsx");
       showToast("Monitoring_Live_NOVA_CBT.xlsx berhasil diunduh!");
+    };
+
+    window.exportProctorDoneToExcel = () => {
+      if (proctorDoneCache.length === 0) return showToast("Belum ada peserta selesai.", true);
+      const data = proctorDoneCache.map((d, i) => ({
+        No: i + 1,
+        Nama: d.userName || "-",
+        Email: d.userEmail || "-",
+        Benar: d.correct ?? 0,
+        Total: d.total ?? 0,
+        Skor: d.score ?? 0,
+        PindahTab: d.tabSwitches ?? 0,
+        WaktuSelesai: formatTimestamp(d.submittedAt)
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "PesertaSelesai");
+      XLSX.writeFile(wb, "Peserta_Selesai_NOVA_CBT.xlsx");
+      showToast("Peserta_Selesai_NOVA_CBT.xlsx berhasil diunduh!");
     };
 
     window.copyProctorReport = async () => {
@@ -1946,6 +2027,9 @@
       list.innerHTML = "";
       filtered.forEach((d) => {
         const imgTag = d.imageUrl ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-cyanaccent/15 text-cyanaccent font-bold">🖼 Gambar</span>` : "";
+        const suspectImg = (!d.imageUrl && /gambar|diagram|grafik|perhatikan\s+gambar/i.test(d.text || ""))
+          ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold" title="Teks menyebut gambar namun URL gambar kosong">⚠ Cek Gambar?</span>`
+          : "";
         const checked = selectedQuestionIds.has(d.id) ? "checked" : "";
         const optsHtml = ["A", "B", "C", "D"].map(k => {
           const isKey = showAnswerKeys && d.answer === k;
@@ -1956,7 +2040,7 @@
             <div class="flex items-start gap-3">
               <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="no-print mt-1 w-4 h-4 accent-royal shrink-0" />
               <div class="space-y-1.5">
-                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}</div>
+                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}${suspectImg}</div>
                 <p class="font-medium text-slate-900 dark:text-slate-100">${d.text}</p>
                 <div class="flex flex-wrap gap-1.5 text-[11px]">${optsHtml}</div>
               </div>
@@ -2318,8 +2402,9 @@
       activeReviewRecord = r;
       const searchEl = document.getElementById("reviewSearchInput");
       if (searchEl) searchEl.value = "";
+      const acc = r.total ? Math.round(((r.correct ?? 0) / r.total) * 100) : 0;
       document.getElementById("reviewModalTitle").textContent = `Review: ${r.userName || r.userEmail}`;
-      document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (${r.correct ?? 0}/${r.total ?? 0} benar) • Pindah Tab: ${r.tabSwitches ?? 0}x • Status: ${Number(r.score ?? 0) >= Number(examSettings.kkm ?? 75) ? "Lulus" : "Remedial"}`;
+      document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (Akurasi: ${acc}%) • Pindah Tab: ${r.tabSwitches ?? 0}x • Status: ${Number(r.score ?? 0) >= Number(examSettings.kkm ?? 75) ? "Lulus" : "Remedial"}`;
       filterReviewDetails("ALL");
       document.getElementById("reviewModal").classList.remove("hidden");
     }
@@ -2695,6 +2780,7 @@
       }
 
       isExamActive = true;
+      isSubmittingExam = false;
       warnedFiveMin = false;
       clearInterval(startCountdownInterval);
       if (examSettings.requireFullscreen) enterFullscreen();
@@ -2753,7 +2839,7 @@
       const btnTop = document.getElementById("btnFinishTop");
       if (btnTop) btnTop.textContent = `Selesai (${answeredCount}/${examQuestions.length})`;
       const btnDoubt = document.getElementById("btnJumpDoubt");
-      if (btnDoubt) btnDoubt.textContent = `? Lompat ke Ragu-ragu (${doubtCount})`;
+      if (btnDoubt) btnDoubt.textContent = `? Ragu-ragu (${doubtCount})`;
       const btnJump = document.getElementById("btnJumpUnanswered");
       if (btnJump) {
         if (unansweredCount === 0 && examQuestions.length > 0) {
@@ -2800,11 +2886,18 @@
       });
 
       const nav = document.getElementById("examNavGrid");
+      const navFilter = document.getElementById("navFilterSelect")?.value || "ALL";
       nav.innerHTML = "";
+      let shownCount = 0;
       examQuestions.forEach((item, idx) => {
+        const isDoubt = !!doubts[item.id];
+        const isAns = !!answers[item.id];
+        if (navFilter === "EMPTY" && isAns) return;
+        if (navFilter === "DOUBT" && !isDoubt) return;
+        shownCount++;
         let color = "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200";
-        if (doubts[item.id]) color = "bg-amber-500 text-white";
-        else if (answers[item.id]) color = "bg-emeraldok text-white";
+        if (isDoubt) color = "bg-amber-500 text-white";
+        else if (isAns) color = "bg-emeraldok text-white";
         if (idx === currentIndex) color += " ring-2 ring-royal";
         const b = document.createElement("button");
         b.className = `h-9 rounded-lg text-xs font-bold ${color}`;
@@ -2812,6 +2905,9 @@
         b.onclick = () => { currentIndex = idx; saveExamSession(); renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); };
         nav.appendChild(b);
       });
+      if (shownCount === 0) {
+        nav.innerHTML = `<p class="col-span-5 text-center text-[11px] text-slate-400 py-2">Tidak ada nomor.</p>`;
+      }
     }
 
     window.jumpFirstQuestion = () => { currentIndex = 0; saveExamSession(); renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -2847,6 +2943,18 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
+    window.jumpToLastDoubt = () => {
+      let idx = -1;
+      for (let i = examQuestions.length - 1; i >= 0; i--) {
+        if (doubts[examQuestions[i].id]) { idx = i; break; }
+      }
+      if (idx === -1) return showToast("Tidak ada soal yang ditandai ragu-ragu.");
+      currentIndex = idx;
+      saveExamSession();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     window.clearAllDoubts = () => {
       const hasAny = Object.values(doubts).some(Boolean);
       if (!hasAny) return showToast("Tidak ada tanda ragu-ragu.");
@@ -2869,6 +2977,7 @@
     window.toggleDoubt = () => { doubts[examQuestions[currentIndex].id] = !doubts[examQuestions[currentIndex].id]; saveExamSession(); renderQuestion(); };
 
     window.finishExam = async () => {
+      if (isSubmittingExam) return;
       if (isExamActive && timeLeft > 0) {
         const answeredCount = Object.keys(answers).length;
         const doubtCount = Object.values(doubts).filter(Boolean).length;
@@ -2876,6 +2985,12 @@
         const msg = `Ringkasan Pengerjaan:\n• Sudah dijawab: ${answeredCount} soal\n• Belum dijawab: ${unansweredCount} soal\n• Ditandai Ragu-ragu: ${doubtCount} soal\n\nYakin ingin mengakhiri ujian dan mengumpulkan semua jawaban?`;
         if (!confirm(msg)) return;
       }
+      isSubmittingExam = true;
+      const btnTop = document.getElementById("btnFinishTop");
+      const btnNav = document.getElementById("btnFinishNav");
+      if (btnTop) { btnTop.disabled = true; btnTop.textContent = "Menyimpan..."; }
+      if (btnNav) { btnNav.disabled = true; btnNav.textContent = "Menyimpan..."; }
+
       clearInterval(timerInterval); clearInterval(heartbeatInterval); isExamActive = false;
       document.title = "✓ Selesai — NOVA CBT";
       setTimeout(() => { if (!isExamActive) document.title = DEFAULT_PAGE_TITLE; }, 5000);
@@ -2904,7 +3019,13 @@
         });
         await clearLiveHeartbeat(); clearExamSession();
         showToast(examSettings.showScore !== false ? `Ujian selesai! Skor kamu: ${score}` : "Ujian selesai! Jawaban berhasil dikumpulkan.");
-      } catch (err) { showToast("Gagal simpan hasil: " + err.message, true); }
+      } catch (err) {
+        showToast("Gagal simpan hasil: " + err.message, true);
+      } finally {
+        isSubmittingExam = false;
+        if (btnTop) btnTop.disabled = false;
+        if (btnNav) { btnNav.disabled = false; btnNav.textContent = "✓ Selesai & Kumpulkan"; }
+      }
       document.getElementById("panelExamEngine").classList.add("hidden");
       document.getElementById("panelStudent").classList.remove("hidden");
       await loadStudentHistory();
