@@ -5,7 +5,7 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebas
 
 // GANTI bagian ini dengan firebaseConfig dari proyek Firebase kamu
 const firebaseConfig = {
-  apiKey: "AIzaSyBZ4sTlJLBQaLl6W4RyAZV_ibf5nFqip-g"",
+  apiKey: "AIzaSyBZ4sTlJLBQaLl6W4RyAZV_ibf5nFqip-g",
   authDomain: "nova-cbt-985f0.firebaseapp.com",
   projectId: "nova-cbt-985f0",
   storageBucket: "nova-cbt-985f0.firebasestorage.app",
