@@ -511,6 +511,7 @@
             <div class="flex flex-wrap gap-2 mt-2">
               <p id="studentExamMeta" class="text-xs font-semibold bg-white/20 inline-block px-3 py-1 rounded-full">Ujian Aktif • 30 Menit</p>
               <p id="studentAttemptMeta" class="text-xs font-semibold bg-white/20 inline-block px-3 py-1 rounded-full">Percobaan: 0 / 1</p>
+              <p id="studentScoreVisibilityMeta" class="text-xs font-semibold bg-white/20 inline-block px-3 py-1 rounded-full">Nilai: Ditampilkan</p>
             </div>
             <p id="studentScheduleMeta" class="hidden text-[11px] mt-2 opacity-90"></p>
           </div>
@@ -630,7 +631,10 @@
         <input id="qSubject" required placeholder="Mata Pelajaran (mis. Matematika)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <textarea id="qText" required rows="3" placeholder="Tulis pertanyaan di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
         <div class="space-y-2">
-          <input id="qImageUrl" type="url" oninput="previewModalImage(this.value)" placeholder="URL Gambar Soal (Opsional, mis. https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <div class="flex gap-2">
+            <input id="qImageUrl" type="url" oninput="previewModalImage(this.value)" placeholder="URL Gambar Soal (Opsional, mis. https://...)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+            <button type="button" onclick="clearModalImage()" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">✕ Hapus</button>
+          </div>
           <img id="qImagePreview" src="" alt="Preview Gambar" class="hidden max-h-36 rounded-xl border border-slate-200 dark:border-slate-700 object-contain" />
         </div>
         <input id="qOptA" required placeholder="Pilihan A" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -724,7 +728,22 @@
       } catch (_) { return "-"; }
     }
 
-    // Toggle Navigasi Soal (Mode Fokus)
+    function formatTimeOnly(ts) {
+      if (!ts) return "-";
+      try {
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      } catch (_) { return "-"; }
+    }
+
+    window.copyText = async (txt, label = "Teks") => {
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(`${label} disalin: ${txt}`);
+      } catch (_) { showToast("Gagal menyalin.", true); }
+    };
+
     window.toggleNavPanel = () => {
       const panel = document.getElementById("examNavPanel");
       const qCard = document.getElementById("examQuestionCard");
@@ -732,12 +751,16 @@
       qCard.className = `${isHidden ? "lg:col-span-4" : "lg:col-span-3"} p-6 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60 space-y-5`;
     };
 
-    // Salin Link Ujian
     window.copyExamLink = async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
         showToast("Link ujian berhasil disalin ke clipboard!");
       } catch (_) { showToast("Gagal menyalin link.", true); }
+    };
+
+    window.clearModalImage = () => {
+      document.getElementById("qImageUrl").value = "";
+      previewModalImage("");
     };
 
     window.previewModalImage = (url) => {
@@ -867,6 +890,10 @@
       const metaEl = document.getElementById("studentExamMeta");
       if (metaEl) {
         metaEl.textContent = `${examSettings.title || "Ujian Aktif"} • ${examSettings.durationMinutes || 30} Menit${examSettings.token ? " • Perlu Token" : ""}`;
+      }
+      const visEl = document.getElementById("studentScoreVisibilityMeta");
+      if (visEl) {
+        visEl.textContent = examSettings.showScore !== false ? "Nilai: Ditampilkan" : "Nilai: Disembunyikan";
       }
       const schedEl = document.getElementById("studentScheduleMeta");
       if (schedEl) {
@@ -1272,11 +1299,19 @@
       filtered.forEach((d) => {
         const imgTag = d.imageUrl ? `<span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-cyanaccent/15 text-cyanaccent font-bold">🖼 Gambar</span>` : "";
         const checked = selectedQuestionIds.has(d.id) ? "checked" : "";
+        const optsHtml = ["A", "B", "C", "D"].map(k => {
+          const isKey = d.answer === k;
+          return `<span class="px-2 py-0.5 rounded ${isKey ? 'bg-emeraldok/15 text-emeraldok font-bold' : 'bg-slate-200/60 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300'}">${k}. ${d.options?.[k] || "-"}</span>`;
+        }).join(" ");
         list.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
             <div class="flex items-start gap-3">
               <input type="checkbox" ${checked} onchange="toggleQuestionSelect('${d.id}', this.checked)" class="mt-1 w-4 h-4 accent-royal shrink-0" />
-              <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}<p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
+              <div class="space-y-1.5">
+                <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}</div>
+                <p class="font-medium text-slate-900 dark:text-slate-100">${d.text}</p>
+                <div class="flex flex-wrap gap-1.5 text-[11px]">${optsHtml}</div>
+              </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="duplicateQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold">Duplikat</button>
@@ -1482,10 +1517,11 @@
         if (count > 0) {
           const scores = cachedResults.map(r => Number(r.score ?? 0));
           const passCount = scores.filter(s => s >= kkm).length;
+          const passPct = Math.round((passCount / count) * 100);
           document.getElementById("statAvgScore").textContent = Math.round(scores.reduce((a, b) => a + b, 0) / count);
           document.getElementById("statMaxScore").textContent = Math.max(...scores);
           document.getElementById("statMinScore").textContent = Math.min(...scores);
-          document.getElementById("statPassCount").textContent = passCount;
+          document.getElementById("statPassCount").textContent = `${passCount} (${passPct}%)`;
           document.getElementById("statFailCount").textContent = count - passCount;
         } else {
           document.getElementById("statAvgScore").textContent = "-";
@@ -1536,10 +1572,11 @@
         const ts = r.tabSwitches ?? 0;
         const score = Number(r.score ?? 0);
         const passed = score >= kkm;
+        const safeEmail = (r.userEmail || "").replace(/'/g, "\\'");
         tbody.innerHTML += `
           <tr>
             <td class="py-3 pr-4 font-semibold">${r.userName || "-"}</td>
-            <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${r.userEmail || "-"}</td>
+            <td class="py-3 pr-4 text-slate-500 dark:text-slate-300"><button type="button" onclick="copyText('${safeEmail}', 'Email')" class="hover:text-royal hover:underline text-left" title="Klik untuk salin email">${r.userEmail || "-"}</button></td>
             <td class="py-3 pr-4">${r.correct ?? 0} / ${r.total ?? 0}</td>
             <td class="py-3 pr-4 font-extrabold text-royal">${score}</td>
             <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${passed ? 'bg-emeraldok/15 text-emeraldok' : 'bg-rose-500/15 text-rose-500'}">${passed ? 'Lulus' : 'Remedial'}</span></td>
@@ -1603,6 +1640,7 @@
 
     window.clearAllResults = async () => {
       if (!confirm("PERINGATAN: Yakin ingin menghapus SEMUA data hasil ujian?")) return;
+      if (!confirm("Tindakan ini permanen dan tidak bisa dibatalkan. Lanjutkan kosongkan semua hasil?")) return;
       try {
         const snap = await getDocs(collection(db, "exam_attempts"));
         for (const d of snap.docs) await deleteDoc(doc(db, "exam_attempts", d.id));
@@ -1681,10 +1719,11 @@
       tbody.innerHTML = "";
       list.forEach((u) => {
         const role = u.role || "peserta";
+        const safeEmail = (u.email || "").replace(/'/g, "\\'");
         tbody.innerHTML += `
           <tr>
             <td class="py-3 pr-4 font-semibold">${u.fullName || "-"}</td>
-            <td class="py-3 pr-4 text-slate-500 dark:text-slate-300">${u.email || "-"}</td>
+            <td class="py-3 pr-4 text-slate-500 dark:text-slate-300"><button type="button" onclick="copyText('${safeEmail}', 'Email')" class="hover:text-royal hover:underline text-left" title="Klik untuk salin email">${u.email || "-"}</button></td>
             <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-royal/15 text-royal dark:text-cyan-300 uppercase">${role}</span></td>
             <td class="py-3">
               <select onchange="changeUserRole('${u.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold outline-none">
@@ -1785,6 +1824,7 @@
               <div>
                 <div class="flex items-center justify-between"><p class="font-bold text-sm">${data.userName || data.userEmail}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white">LIVE</span></div>
                 <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Progres: ${data.answeredCount ?? 0} / ${data.totalQuestions ?? 0} • Sisa: ${m}:${s}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Aktif: ${formatTimeOnly(data.updatedAt)}</p>
                 <p class="text-xs mt-1 ${ts > 0 ? "text-amber-500 font-bold" : "text-slate-400"}">Pindah Tab: ${ts}x</p>
                 ${noteHtml}
               </div>
