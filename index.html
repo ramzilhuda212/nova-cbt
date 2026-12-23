@@ -216,7 +216,7 @@
         <div id="adminTabSettings" class="hidden bg-white dark:bg-carddark rounded-2xl border border-slate-200 dark:border-slate-700/60 p-5 max-w-2xl space-y-4">
           <div>
             <h3 class="font-bold text-lg">Pengaturan Paket Ujian</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, durasi waktu, nilai KKM, token keamanan, pengumuman lobby, mode layar penuh, dan visibilitas nilai.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Atur judul ujian, jadwal buka/tutup, batas percobaan, durasi, nilai KKM, token keamanan, pengumuman lobby, dan mode layar penuh.</p>
           </div>
           <form id="examSettingsForm" class="space-y-4">
             <div>
@@ -227,18 +227,32 @@
               <label class="block text-xs font-semibold mb-1">Pengumuman / Catatan di Lobby Peserta (Opsional)</label>
               <textarea id="setExamAnnouncement" rows="2" placeholder="Misal: Kerjakan dengan jujur. Jika terjadi kendala teknis, segera hubungi pengawas." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></textarea>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Jadwal Mulai (Opsional)</label>
+                <input id="setExamStart" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Jadwal Tutup (Opsional)</label>
+                <input id="setExamEnd" type="datetime-local" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs font-semibold mb-1">Durasi (Menit)</label>
                 <input id="setExamDuration" type="number" min="1" max="300" required value="30" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-semibold mb-1">Nilai KKM (Lulus)</label>
+                <label class="block text-xs font-semibold mb-1">Nilai KKM</label>
                 <input id="setExamKkm" type="number" min="0" max="100" required value="75" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
               </div>
               <div>
+                <label class="block text-xs font-semibold mb-1">Maks. Percobaan</label>
+                <input id="setMaxAttempts" type="number" min="1" max="20" required value="1" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+              <div>
                 <label class="block text-xs font-semibold mb-1">Token Ujian</label>
-                <input id="setExamToken" placeholder="Kosong = tanpa token" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
+                <input id="setExamToken" placeholder="Kosong = bebas" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none" />
               </div>
             </div>
             <div class="space-y-2">
@@ -300,6 +314,7 @@
                 <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Termasuk catatan pindah tab & export Excel (.xlsx).</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyResultsSummary()" class="px-3 py-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Rekap</button>
                 <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Excel</button>
                 <button onclick="clearAllResults()" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">🗑 Kosongkan Semua</button>
                 <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
@@ -313,6 +328,7 @@
                 <option value="ALL">Status: Semua</option>
                 <option value="PASS">Status: Lulus</option>
                 <option value="FAIL">Status: Remedial</option>
+                <option value="TAB">Perlu Dicek (Pindah Tab &gt; 0)</option>
               </select>
               <select id="sortResultSelect" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
                 <option value="score_desc">Urutkan: Nilai Tertinggi</option>
@@ -564,7 +580,18 @@
     let optionOrders = {};
     let cachedResults = [];
     let studentHistoryCache = [];
-    let examSettings = { title: "Ujian NOVA CBT", announcement: "", durationMinutes: 30, kkm: 75, token: "", showScore: true, requireFullscreen: false };
+    let examSettings = {
+      title: "Ujian NOVA CBT",
+      announcement: "",
+      startTime: "",
+      endTime: "",
+      durationMinutes: 30,
+      kkm: 75,
+      maxAttempts: 1,
+      token: "",
+      showScore: true,
+      requireFullscreen: false
+    };
     let currentIndex = 0;
     let answers = {};
     let doubts = {};
@@ -575,8 +602,25 @@
     let proctorRefreshInterval = null;
     let timeLeft = 1800;
     let promptFontSize = 18;
+    let warnedFiveMin = false;
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
+
+    // Beep halus menggunakan Web Audio API saat waktu sisa < 5 menit
+    function playWarningBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 660;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+      } catch (_) {}
+    }
 
     // Peringatan jika peserta tidak sengaja menutup/refresh tab saat ujian berlangsung
     window.addEventListener("beforeunload", (e) => {
@@ -645,8 +689,11 @@
       if (titleEl) {
         titleEl.value = examSettings.title || "Ujian NOVA CBT";
         document.getElementById("setExamAnnouncement").value = examSettings.announcement || "";
+        document.getElementById("setExamStart").value = examSettings.startTime || "";
+        document.getElementById("setExamEnd").value = examSettings.endTime || "";
         document.getElementById("setExamDuration").value = examSettings.durationMinutes || 30;
         document.getElementById("setExamKkm").value = examSettings.kkm ?? 75;
+        document.getElementById("setMaxAttempts").value = examSettings.maxAttempts ?? 1;
         document.getElementById("setExamToken").value = examSettings.token || "";
         document.getElementById("setShowScore").checked = examSettings.showScore !== false;
         document.getElementById("setRequireFullscreen").checked = !!examSettings.requireFullscreen;
@@ -676,8 +723,11 @@
       const payload = {
         title: document.getElementById("setExamTitle").value.trim(),
         announcement: document.getElementById("setExamAnnouncement").value.trim(),
+        startTime: document.getElementById("setExamStart").value || "",
+        endTime: document.getElementById("setExamEnd").value || "",
         durationMinutes: Math.max(1, parseInt(document.getElementById("setExamDuration").value, 10) || 30),
         kkm: Math.min(100, Math.max(0, parseInt(document.getElementById("setExamKkm").value, 10) || 75)),
+        maxAttempts: Math.max(1, parseInt(document.getElementById("setMaxAttempts").value, 10) || 1),
         token: document.getElementById("setExamToken").value.trim().toUpperCase(),
         showScore: document.getElementById("setShowScore").checked,
         requireFullscreen: document.getElementById("setRequireFullscreen").checked,
@@ -731,6 +781,16 @@
       const saved = key ? localStorage.getItem(key) : null;
       const banner = document.getElementById("recoveryBanner");
       const btn = document.getElementById("btnStartExam");
+      const maxAtt = Number(examSettings.maxAttempts || 1);
+      if (!saved && studentHistoryCache.length >= maxAtt && currentProfile?.role === "peserta") {
+        banner.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = `Batas Percobaan Tercapai (${maxAtt}x)`;
+        btn.className = "px-6 py-3 rounded-xl bg-white/40 text-white font-bold text-sm cursor-not-allowed";
+        return;
+      }
+      btn.disabled = false;
+      btn.className = "px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg";
       if (saved) { banner.classList.remove("hidden"); btn.textContent = "Lanjutkan Ujian →"; }
       else { banner.classList.add("hidden"); btn.textContent = "Mulai Ujian Sekarang →"; }
     }
@@ -855,11 +915,12 @@
         document.getElementById("panelStudent").classList.remove("hidden");
         document.getElementById("studentCardName").textContent = currentProfile.fullName || "Peserta";
         document.getElementById("studentCardEmail").textContent = currentUser.email;
-        checkRecoveryBanner(); loadStudentHistory();
+        await loadStudentHistory();
+        checkRecoveryBanner();
       }
     });
 
-    // Bank Soal (Tambah, Edit, Hapus, Hapus Semua, Gambar, Filter Mapel)
+    // Bank Soal (Tambah, Edit, Duplikat, Hapus, Hapus Semua, Gambar, Filter Mapel)
     window.openQuestionModal = () => {
       document.getElementById("qEditId").value = "";
       document.getElementById("addQuestionForm").reset();
@@ -883,6 +944,24 @@
       document.getElementById("questionModalTitle").textContent = "Edit Soal";
       document.getElementById("qSubmitBtn").textContent = "Simpan Perubahan";
       document.getElementById("questionModal").classList.remove("hidden");
+    };
+
+    window.duplicateQuestion = async (id) => {
+      const q = allQuestionsCache.find(item => item.id === id);
+      if (!q) return;
+      try {
+        await addDoc(collection(db, "questions"), {
+          subject: q.subject || "Umum",
+          text: `${q.text || ""} (Salinan)`,
+          imageUrl: q.imageUrl || "",
+          options: q.options || { A: "", B: "", C: "", D: "" },
+          answer: q.answer || "A",
+          createdBy: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+        showToast("Soal berhasil diduplikat!");
+        loadQuestions();
+      } catch (err) { showToast("Gagal duplikat soal: " + err.message, true); }
     };
 
     window.closeQuestionModal = () => document.getElementById("questionModal").classList.add("hidden");
@@ -950,9 +1029,10 @@
         list.innerHTML += `
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
             <div><span class="text-xs font-bold text-royal">${d.subject}</span>${imgTag}<p class="font-medium mt-1">${d.text}</p><p class="text-xs text-emeraldok mt-1">Kunci: ${d.answer}</p></div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="editQuestion('${d.id}')" class="px-3 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Edit</button>
-              <button onclick="deleteQuestion('${d.id}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="duplicateQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold">Duplikat</button>
+              <button onclick="editQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-xs font-bold">Edit</button>
+              <button onclick="deleteQuestion('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold">Hapus</button>
             </div>
           </div>`;
       });
@@ -1028,7 +1108,29 @@
       finally { event.target.value = ""; }
     };
 
-    // Hasil, Analitik, Distribusi Nilai, KKM, Filter Lulus/Remedial, Analitik Butir Soal & Export Excel
+    // Hasil, Analitik, Distribusi Nilai, KKM, Salin Rekap, Filter Lulus/Remedial/Tab & Export Excel
+    window.copyResultsSummary = async () => {
+      if (cachedResults.length === 0) return showToast("Belum ada data nilai untuk disalin.", true);
+      const kkm = Number(examSettings.kkm ?? 75);
+      const lines = [
+        `📊 *REKAP NILAI: ${examSettings.title || "NOVA CBT"}*`,
+        `KKM: ${kkm} | Total Peserta: ${cachedResults.length}`,
+        `--------------------------------`
+      ];
+      [...cachedResults]
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+        .forEach((r, idx) => {
+          const s = Number(r.score ?? 0);
+          lines.push(`${idx + 1}. ${r.userName || r.userEmail}: *${s}* (${s >= kkm ? "Lulus" : "Remedial"})`);
+        });
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast("Rekap nilai berhasil disalin ke clipboard!");
+      } catch (_) {
+        showToast("Gagal menyalin otomatis. Gunakan Export Excel.", true);
+      }
+    };
+
     function renderScoreDistribution() {
       const box = document.getElementById("scoreDistributionBox");
       if (!box) return;
@@ -1136,7 +1238,11 @@
           (r.userName || "").toLowerCase().includes(search) ||
           (r.userEmail || "").toLowerCase().includes(search);
         const passed = Number(r.score ?? 0) >= kkm;
-        const matchPass = filterPass === "ALL" || (filterPass === "PASS" && passed) || (filterPass === "FAIL" && !passed);
+        const hasTab = Number(r.tabSwitches ?? 0) > 0;
+        const matchPass = filterPass === "ALL" ||
+          (filterPass === "PASS" && passed) ||
+          (filterPass === "FAIL" && !passed) ||
+          (filterPass === "TAB" && hasTab);
         return matchSearch && matchPass;
       });
 
@@ -1354,14 +1460,30 @@
       } catch (err) { box.innerHTML = `<p class="text-rose-500 text-xs">Gagal memuat riwayat.</p>`; }
     }
 
-    // Exam Engine (Peserta) dengan Acak Soal, Acak Opsi, Fullscreen Guard & Progress Bar Visual
+    // Exam Engine (Peserta) dengan Jadwal Waktu, Max Attempts, Acak Soal, Acak Opsi, Fullscreen Guard & Peringatan < 5 Menit
     window.startExam = async () => {
       const key = getStorageKey();
       const savedRaw = key ? localStorage.getItem(key) : null;
-      if (!savedRaw && examSettings.token) {
-        const inputToken = prompt("Masukkan Token Ujian untuk memulai:");
-        if (!inputToken || inputToken.trim().toUpperCase() !== examSettings.token.toUpperCase()) return showToast("Token ujian salah atau dibatalkan.", true);
+
+      // Cek Jadwal Ujian & Batas Percobaan jika bukan sesi lanjutan
+      if (!savedRaw) {
+        const now = Date.now();
+        if (examSettings.startTime && now < new Date(examSettings.startTime).getTime()) {
+          return showToast(`Ujian belum dibuka. Jadwal mulai: ${new Date(examSettings.startTime).toLocaleString("id-ID")}`, true);
+        }
+        if (examSettings.endTime && now > new Date(examSettings.endTime).getTime()) {
+          return showToast("Jadwal ujian sudah berakhir.", true);
+        }
+        const maxAtt = Number(examSettings.maxAttempts || 1);
+        if (studentHistoryCache.length >= maxAtt && currentProfile?.role === "peserta") {
+          return showToast(`Anda sudah mencapai batas maksimal ${maxAtt}x percobaan ujian.`, true);
+        }
+        if (examSettings.token) {
+          const inputToken = prompt("Masukkan Token Ujian untuk memulai:");
+          if (!inputToken || inputToken.trim().toUpperCase() !== examSettings.token.toUpperCase()) return showToast("Token ujian salah atau dibatalkan.", true);
+        }
       }
+
       if (savedRaw) {
         try {
           const saved = JSON.parse(savedRaw);
@@ -1388,6 +1510,7 @@
       }
 
       isExamActive = true;
+      warnedFiveMin = false;
       if (examSettings.requireFullscreen) enterFullscreen();
 
       const badge = document.getElementById("integrityBadge");
@@ -1403,10 +1526,23 @@
 
     function startTimer() {
       clearInterval(timerInterval);
+      const timerEl = document.getElementById("examTimer");
       const updateDisplay = () => {
         const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
         const s = String(timeLeft % 60).padStart(2, "0");
-        document.getElementById("examTimer").textContent = `${m}:${s}`;
+        timerEl.textContent = `${m}:${s}`;
+        if (timeLeft <= 300) {
+          timerEl.classList.add("animate-pulse", "bg-rose-600", "text-white");
+          timerEl.classList.remove("bg-rose-500/10", "text-rose-500");
+          if (!warnedFiveMin && timeLeft > 0) {
+            warnedFiveMin = true;
+            playWarningBeep();
+            showToast("Perhatian: Sisa waktu kurang dari 5 menit!", true);
+          }
+        } else {
+          timerEl.classList.remove("animate-pulse", "bg-rose-600", "text-white");
+          timerEl.classList.add("bg-rose-500/10", "text-rose-500");
+        }
       };
       updateDisplay();
       timerInterval = setInterval(() => {
@@ -1520,7 +1656,8 @@
       } catch (err) { showToast("Gagal simpan hasil: " + err.message, true); }
       document.getElementById("panelExamEngine").classList.add("hidden");
       document.getElementById("panelStudent").classList.remove("hidden");
-      checkRecoveryBanner(); loadStudentHistory();
+      await loadStudentHistory();
+      checkRecoveryBanner();
     };
   </script>
 </body>
