@@ -29,9 +29,12 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
     .hidden { display: none !important; }
+    /* Tahap 38: Mode Kontras Tinggi */
+    html.high-contrast body { filter: contrast(1.22); }
+    html.high-contrast .text-slate-400, html.high-contrast .text-slate-500 { color: inherit !important; opacity: 0.9; }
     @media print {
       header, #btnStartExam, #examLobbyInfo, #recoveryBanner, #offlineBanner, #fullscreenBanner, #examAnnouncementBanner, #btnBackToTop, .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
+      body { background: #fff !important; color: #000 !important; filter: none !important; }
     }
   </style>
 </head>
@@ -72,6 +75,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleHighContrast()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Mode Kontras Tinggi">◐</button>
           <button type="button" onclick="copyExamLink()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Salin Link Login">🔗</button>
           <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Ganti Tema">🌓</button>
         </div>
@@ -158,6 +162,7 @@
         <span id="topbarClock" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">--:--:--</span>
         <span id="netStatusBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">● Online</span>
         <span id="userDisplayName" class="hidden sm:inline text-sm font-medium text-slate-600 dark:text-slate-300"></span>
+        <button type="button" onclick="toggleHighContrast()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Mode Kontras Tinggi">◐</button>
         <button type="button" onclick="copyExamLink()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Salin Link Ujian">🔗</button>
         <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm" title="Tema">🌓</button>
         <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Keluar</button>
@@ -235,7 +240,7 @@
 
           <div class="no-print flex flex-col sm:flex-row gap-2">
             <div class="relative flex-1">
-              <input id="searchQuestionInput" oninput="renderQuestionsList()" placeholder="🔍 Cari soal, opsi A–D, atau mata pelajaran..." class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              <input id="searchQuestionInput" oninput="renderQuestionsList()" placeholder="🔍 Cari soal, opsi A–D, atau mata pelajaran... (Ctrl+K)" class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
               <button type="button" onclick="clearInput('searchQuestionInput', renderQuestionsList)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
             </div>
             <select id="filterSubjectSelect" onchange="renderQuestionsList()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -409,7 +414,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="font-bold text-lg">Rekap Hasil &amp; Nilai Ujian</h3>
-                <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Rata-rata pindah tab: 0x • Export Excel (.xlsx) &amp; JSON.</p>
+                <p id="resultsKkmNote" class="text-xs text-slate-500 dark:text-slate-400">KKM aktif: 75 • Rata-rata pindah tab: 0x • Export Excel (.xlsx), CSV &amp; JSON.</p>
                 <div class="flex flex-wrap gap-1.5 mt-1.5">
                   <span id="badgePassRate" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emeraldok/15 text-emeraldok">Ketuntasan Klasikal: 0%</span>
                   <span id="badgeAvgTabSwitch" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500">Rata-rata Tab: 0x</span>
@@ -422,13 +427,14 @@
                 <button onclick="copyResultsSummary()" class="px-3 py-2 rounded-xl bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Rekap</button>
                 <button onclick="copyResultsAsJson()" class="px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white text-xs font-bold transition">📋 JSON</button>
                 <button onclick="exportResultsToJson()" class="px-3 py-2 rounded-xl bg-indigo-500 text-white hover:bg-indigo-600 text-xs font-bold transition">⬇ .JSON</button>
+                <button onclick="exportResultsToCsv()" class="px-3 py-2 rounded-xl bg-teal-500 text-white hover:bg-teal-600 text-xs font-bold transition">⬇ CSV</button>
                 <button onclick="exportResultsToExcel()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">⬇ Export Excel</button>
                 <button onclick="clearAllResults()" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">🗑 Kosongkan Semua</button>
                 <button onclick="loadResults()" class="text-xs text-royal hover:underline font-semibold px-2">↻ Refresh</button>
               </div>
             </div>
 
-            <!-- Quick Filter Status Hasil (Tahap 37) -->
+            <!-- Quick Filter Status Hasil -->
             <div class="no-print flex flex-wrap gap-1.5 text-[11px]">
               <button type="button" onclick="quickFilterResultStatus('ALL')" class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 font-bold hover:bg-royal hover:text-white transition">Semua</button>
               <button type="button" onclick="quickFilterResultStatus('PASS')" class="px-2.5 py-1 rounded-full bg-emeraldok/15 text-emeraldok font-bold hover:bg-emeraldok hover:text-white transition">✓ Lulus</button>
@@ -439,7 +445,7 @@
             <!-- Filter & Sort Rekap Nilai -->
             <div class="no-print flex flex-col sm:flex-row gap-2">
               <div class="relative flex-1">
-                <input id="searchResultInput" oninput="renderResultsTable()" placeholder="🔍 Cari nama atau email peserta..." class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+                <input id="searchResultInput" oninput="renderResultsTable()" placeholder="🔍 Cari nama atau email peserta... (Ctrl+K)" class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
                 <button type="button" onclick="clearInput('searchResultInput', renderResultsTable)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
               </div>
               <select id="filterPassSelect" onchange="renderResultsTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -529,9 +535,17 @@
                 <button onclick="loadUsers()" class="text-xs text-royal hover:underline font-semibold">↻ Refresh</button>
               </div>
             </div>
+            <!-- Tahap 38: Quick Filter Role Pill -->
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button type="button" onclick="quickFilterUserRole('ALL')" class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 font-bold hover:bg-royal hover:text-white transition">Semua</button>
+              <button type="button" onclick="quickFilterUserRole('peserta')" class="px-2.5 py-1 rounded-full bg-royal/15 text-royal font-bold hover:bg-royal hover:text-white transition">Peserta</button>
+              <button type="button" onclick="quickFilterUserRole('guru')" class="px-2.5 py-1 rounded-full bg-emeraldok/15 text-emeraldok font-bold hover:bg-emeraldok hover:text-white transition">Guru / Admin</button>
+              <button type="button" onclick="quickFilterUserRole('pengawas')" class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500 font-bold hover:bg-amber-500 hover:text-white transition">Pengawas</button>
+              <button type="button" onclick="quickFilterUserRole('super_admin')" class="px-2.5 py-1 rounded-full bg-cyanaccent/15 text-cyanaccent font-bold hover:bg-cyanaccent hover:text-white transition">Super Admin</button>
+            </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <div class="relative flex-1">
-                <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna..." class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+                <input id="searchUserInput" oninput="renderUsersTable()" placeholder="🔍 Cari nama atau email pengguna... (Ctrl+K)" class="w-full px-3 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
                 <button type="button" onclick="clearInput('searchUserInput', renderUsersTable)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
               </div>
               <select id="filterRoleSelect" onchange="renderUsersTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
@@ -579,7 +593,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="exportLiveToExcel()" class="px-3 py-1.5 rounded-lg bg-emeraldok text-white hover:bg-emerald-600 text-xs font-bold transition">⬇ Excel Live</button>
               <button onclick="copyAllProctorNotes()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">📝 Salin Catatan</button>
-              <button onclick="copyLiveEmails()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Email Live</button>
+              <button onclick="copyLiveEmails()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Email Live (,)</button>
+              <button onclick="copyLiveEmailsSemicolon()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold transition">📧 Email Live (;)</button>
               <button onclick="copyProctorReport()" class="px-3 py-1.5 rounded-lg bg-royal/15 text-royal hover:bg-royal hover:text-white text-xs font-bold transition">📋 Salin Laporan</button>
               <button onclick="broadcastAnnouncementFromProctor()" class="px-3 py-1.5 rounded-lg bg-cyanaccent/15 text-cyanaccent hover:bg-cyanaccent hover:text-white text-xs font-bold transition">📢 Pengumuman</button>
               <button onclick="clearAllLiveSessions()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Reset Semua Live</button>
@@ -656,7 +671,7 @@
         </div>
 
         <div id="recoveryBanner" class="hidden p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-sm font-medium">
-          ⚡ Ditemukan sesi ujian yang belum selesai! Klik <strong>Lanjutkan Ujian</strong> di atas untuk memulihkan jawaban dan sisa waktu kamu.
+          ⚡ Ditemukan sesi ujian yang belum selesai! Klik <strong>Lanjutkan Ujian</strong> di atas untuk memulihkan jawaban dan sisa waktu kamu. <span id="recoveryTimeInfo" class="block text-[11px] opacity-80 mt-0.5"></span>
         </div>
 
         <div id="examLobbyInfo" class="p-5 rounded-2xl bg-white dark:bg-carddark border border-slate-200 dark:border-slate-700/60">
@@ -706,14 +721,17 @@
             <button id="btnFinishTop" onclick="finishExam()" class="px-4 py-2 rounded-xl bg-emeraldok text-white text-xs font-bold hover:bg-emerald-600">Selesai (0/0)</button>
           </div>
 
-          <!-- Progress Bar Visual -->
-          <div class="space-y-1">
+          <!-- Progress Bar Visual (Soal Terjawab & Sisa Waktu Tahap 38) -->
+          <div class="space-y-1.5">
             <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium">
               <span id="progressBarLabel">0% Selesai</span>
               <span id="progressCountLabel">0 / 0 soal terjawab</span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
               <div id="examProgressBar" class="h-full bg-gradient-to-r from-royal to-emeraldok transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden" title="Sisa Waktu Ujian">
+              <div id="examTimerBar" class="h-full bg-emeraldok transition-all duration-500" style="width: 100%"></div>
             </div>
           </div>
         </div>
@@ -763,7 +781,7 @@
               <button onclick="jumpToLastUnanswered()" class="px-2.5 py-1.5 rounded-lg bg-royal/10 text-royal hover:bg-royal hover:text-white text-[11px] font-bold transition" title="Soal terakhir yang belum dijawab">⇤</button>
             </div>
             <div class="flex gap-1.5">
-              <button id="btnJumpDoubt" onclick="jumpToDoubt()" class="flex-1 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-[11px] font-bold transition">? Ragu-ragu (0)</button>
+              <button id="btnJumpDoubt" onclick="jumpToNextDoubt()" class="flex-1 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-[11px] font-bold transition">? Ragu Berikutnya (0)</button>
               <button onclick="jumpToLastDoubt()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-[11px] font-bold transition" title="Soal terakhir yang ditandai ragu-ragu">⇤</button>
             </div>
             <button onclick="markAllUnansweredAsDoubt()" class="w-full py-1.5 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500 hover:text-white text-xs font-bold transition">? Tandai Kosong = Ragu</button>
@@ -933,11 +951,28 @@
 
     const getStorageKey = () => currentUser ? `nova_cbt_session_${currentUser.uid}` : null;
 
+    // ===== TAHAP 38: HIGH CONTRAST =====
+    if (localStorage.getItem("nova_cbt_high_contrast") === "1") {
+      document.documentElement.classList.add("high-contrast");
+    }
+    window.toggleHighContrast = () => {
+      const on = document.documentElement.classList.toggle("high-contrast");
+      localStorage.setItem("nova_cbt_high_contrast", on ? "1" : "0");
+      showToast(`Mode kontras tinggi: ${on ? "AKTIF" : "NONAKTIF"}`);
+    };
+
     window.quickFilterSubject = (subj) => {
       const sel = document.getElementById("filterSubjectSelect");
       if (!sel) return;
       sel.value = sel.value === subj ? "ALL" : subj;
       renderQuestionsList();
+    };
+
+    window.quickFilterUserRole = (role) => {
+      const sel = document.getElementById("filterRoleSelect");
+      if (!sel) return;
+      sel.value = role;
+      renderUsersTable();
     };
 
     window.quickFilterProctorFlagged = () => {
@@ -1023,7 +1058,6 @@
       if (el) { el.value = ""; if (typeof callback === "function") callback(); }
     };
 
-    // ===== TAHAP 37: 10 PEMBARUAN SEKALIGUS =====
     window.quickFilterResultStatus = (status) => {
       const sel = document.getElementById("filterPassSelect");
       if (!sel) return;
@@ -1050,6 +1084,32 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast(`${list.length} soal berhasil diunduh ke CSV!`);
+    };
+
+    // Tahap 38: Export CSV Hasil & Nilai Ujian
+    window.exportResultsToCsv = () => {
+      if (cachedResults.length === 0) return showToast("Belum ada data nilai untuk diekspor.", true);
+      const kkm = Number(examSettings.kkm ?? 75);
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["No", "NamaPeserta", "Email", "Benar", "TotalSoal", "Skor", "KKM", "Keterangan", "PindahTab", "WaktuSelesai"].join(",");
+      const rows = cachedResults.map((r, i) => {
+        const score = Number(r.score ?? 0);
+        return [
+          i + 1, esc(r.userName || "-"), esc(r.userEmail || "-"),
+          r.correct ?? 0, r.total ?? 0, score, kkm,
+          score >= kkm ? "Lulus" : "Remedial", r.tabSwitches ?? 0, esc(formatTimestamp(r.submittedAt))
+        ].join(",");
+      });
+      const blob = new Blob(["\ufeff" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Rekap_Nilai_NOVA_CBT.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Rekap_Nilai_NOVA_CBT.csv berhasil diunduh!");
     };
 
     window.copyReviewJson = async () => {
@@ -1085,7 +1145,7 @@
       if (btn) btn.classList.toggle("hidden", window.scrollY < 400);
     });
 
-    // Global Escape key handler untuk menutup modal & cegah Ctrl+S saat ujian
+    // Global Escape, Ctrl+S saat ujian, dan Ctrl+K fokus pencarian Admin (Tahap 38)
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closePreviewModal();
@@ -1097,6 +1157,19 @@
         e.preventDefault();
         saveExamSession();
         showToast("Jawaban berhasil disimpan otomatis!");
+      }
+      if (!isExamActive && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        const panelAdmin = document.getElementById("panelAdmin");
+        if (panelAdmin && !panelAdmin.classList.contains("hidden")) {
+          e.preventDefault();
+          const tabs = [
+            { tab: "adminTabQuestions", input: "searchQuestionInput" },
+            { tab: "adminTabResults", input: "searchResultInput" },
+            { tab: "adminTabUsers", input: "searchUserInput" }
+          ];
+          const active = tabs.find(t => !document.getElementById(t.tab)?.classList.contains("hidden"));
+          if (active) document.getElementById(active.input)?.focus();
+        }
       }
     });
 
@@ -1280,7 +1353,17 @@
       if (emails.length === 0) return showToast("Tidak ada peserta live saat ini.", true);
       try {
         await navigator.clipboard.writeText(emails.join(", "));
-        showToast(`${emails.length} email peserta live berhasil disalin!`);
+        showToast(`${emails.length} email peserta live berhasil disalin (koma)!`);
+      } catch (_) { showToast("Gagal menyalin email.", true); }
+    };
+
+    // Tahap 38: Salin Email Live dengan titik koma (Outlook/Groups)
+    window.copyLiveEmailsSemicolon = async () => {
+      const emails = [...new Set(proctorLiveCache.map(x => x.userEmail).filter(Boolean))];
+      if (emails.length === 0) return showToast("Tidak ada peserta live saat ini.", true);
+      try {
+        await navigator.clipboard.writeText(emails.join("; "));
+        showToast(`${emails.length} email peserta live berhasil disalin (;)!`);
       } catch (_) { showToast("Gagal menyalin email.", true); }
     };
 
@@ -1823,7 +1906,7 @@
       const avgTab = count
         ? (cachedResults.reduce((acc, r) => acc + Number(r.tabSwitches ?? 0), 0) / count).toFixed(1)
         : "0";
-      if (kkmNote) kkmNote.textContent = `KKM aktif: ${kkm} • Rata-rata pindah tab: ${avgTab}x • Export Excel (.xlsx) & JSON.`;
+      if (kkmNote) kkmNote.textContent = `KKM aktif: ${kkm} • Rata-rata pindah tab: ${avgTab}x • Export Excel (.xlsx), CSV & JSON.`;
       if (badgePass) badgePass.textContent = `Ketuntasan Klasikal: ${passPct}%`;
       if (badgeTab) badgeTab.textContent = `Rata-rata Tab: ${avgTab}x`;
     }
@@ -1919,6 +2002,7 @@
       const key = getStorageKey();
       const saved = key ? localStorage.getItem(key) : null;
       const banner = document.getElementById("recoveryBanner");
+      const timeInfo = document.getElementById("recoveryTimeInfo");
       const btn = document.getElementById("btnStartExam");
       const maxAtt = Number(examSettings.maxAttempts || 1);
       const attEl = document.getElementById("studentAttemptMeta");
@@ -1932,8 +2016,19 @@
       }
       btn.disabled = false;
       btn.className = "px-6 py-3 rounded-xl bg-white text-royal font-extrabold text-sm hover:bg-slate-100 shadow-lg";
-      if (saved) { banner.classList.remove("hidden"); btn.textContent = "Lanjutkan Ujian →"; }
-      else { banner.classList.add("hidden"); btn.textContent = "Mulai Ujian Sekarang →"; }
+      if (saved) {
+        banner.classList.remove("hidden");
+        btn.textContent = "Lanjutkan Ujian →";
+        try {
+          const parsed = JSON.parse(saved);
+          if (timeInfo && parsed.updatedAt) {
+            timeInfo.textContent = `Terakhir disimpan di browser ini: ${new Date(parsed.updatedAt).toLocaleString("id-ID")}`;
+          }
+        } catch (_) {}
+      } else {
+        banner.classList.add("hidden");
+        btn.textContent = "Mulai Ujian Sekarang →";
+      }
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -2023,7 +2118,9 @@
       catch (err) { showToast(err.message, true); }
     };
 
+    // Tahap 38: Pengaman konfirmasi saat logout di tengah ujian
     window.handleLogout = async () => {
+      if (isExamActive && !confirm("Ujian masih berlangsung! Yakin ingin keluar? Jawabanmu sudah tersimpan otomatis di perangkat ini.")) return;
       clearInterval(timerInterval); clearInterval(heartbeatInterval); clearInterval(proctorRefreshInterval); clearInterval(startCountdownInterval);
       document.title = DEFAULT_PAGE_TITLE;
       isExamActive = false; await logoutUser(); showToast("Berhasil keluar.");
@@ -2697,8 +2794,9 @@
       const searchEl = document.getElementById("reviewSearchInput");
       if (searchEl) searchEl.value = "";
       const acc = r.total ? Math.round(((r.correct ?? 0) / r.total) * 100) : 0;
+      const durText = r.durationMinutes ? ` • Durasi Ujian: ${r.durationMinutes} mnt` : "";
       document.getElementById("reviewModalTitle").textContent = `Review: ${r.userName || r.userEmail}`;
-      document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (Akurasi: ${acc}%) • Pindah Tab: ${r.tabSwitches ?? 0}x • Status: ${Number(r.score ?? 0) >= Number(examSettings.kkm ?? 75) ? "Lulus" : "Remedial"}`;
+      document.getElementById("reviewModalSubtitle").textContent = `${r.examTitle || "Ujian NOVA CBT"} • Skor: ${r.score ?? 0} (Akurasi: ${acc}%)${durText} • Pindah Tab: ${r.tabSwitches ?? 0}x • Status: ${Number(r.score ?? 0) >= Number(examSettings.kkm ?? 75) ? "Lulus" : "Remedial"}`;
       filterReviewDetails("ALL");
       document.getElementById("reviewModal").classList.remove("hidden");
     }
@@ -3106,11 +3204,18 @@
     function startTimer() {
       clearInterval(timerInterval);
       const timerEl = document.getElementById("examTimer");
+      const timerBar = document.getElementById("examTimerBar");
+      const totalDuration = Math.max(1, (examSettings.durationMinutes || 30) * 60);
       const updateDisplay = () => {
         const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
         const s = String(timeLeft % 60).padStart(2, "0");
         timerEl.textContent = `${m}:${s}`;
         document.title = `(${m}:${s}) NOVA CBT`;
+        if (timerBar) {
+          const pct = Math.max(0, Math.min(100, (timeLeft / totalDuration) * 100));
+          timerBar.style.width = `${pct}%`;
+          timerBar.className = `h-full transition-all duration-500 ${pct <= 15 ? 'bg-rose-500' : pct <= 40 ? 'bg-amber-500' : 'bg-emeraldok'}`;
+        }
         if (timeLeft <= 300) {
           timerEl.classList.add("animate-pulse", "bg-rose-600", "text-white");
           timerEl.classList.remove("bg-rose-500/10", "text-rose-500");
@@ -3146,7 +3251,7 @@
       const btnTop = document.getElementById("btnFinishTop");
       if (btnTop) btnTop.textContent = `Selesai (${answeredCount}/${examQuestions.length})`;
       const btnDoubt = document.getElementById("btnJumpDoubt");
-      if (btnDoubt) btnDoubt.textContent = `? Ragu-ragu (${doubtCount})`;
+      if (btnDoubt) btnDoubt.textContent = `? Ragu Berikutnya (${doubtCount})`;
       const btnJump = document.getElementById("btnJumpUnanswered");
       if (btnJump) {
         if (unansweredCount === 0 && examQuestions.length > 0) {
@@ -3241,13 +3346,21 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.jumpToDoubt = () => {
-      const idx = examQuestions.findIndex(q => doubts[q.id]);
-      if (idx === -1) return showToast("Tidak ada soal yang ditandai ragu-ragu.");
-      currentIndex = idx;
-      saveExamSession();
-      renderQuestion();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    // Tahap 38: Cycling lompat ke soal ragu-ragu berikutnya
+    window.jumpToNextDoubt = () => {
+      const total = examQuestions.length;
+      if (total === 0) return;
+      for (let step = 1; step <= total; step++) {
+        const idx = (currentIndex + step) % total;
+        if (doubts[examQuestions[idx].id]) {
+          currentIndex = idx;
+          saveExamSession();
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+      }
+      showToast("Tidak ada soal yang ditandai ragu-ragu.");
     };
 
     window.jumpToLastDoubt = () => {
@@ -3331,7 +3444,8 @@
       try {
         await setDoc(doc(db, "exam_attempts", `${currentUser.uid}_${Date.now()}`), {
           userId: currentUser.uid, userName: currentProfile.fullName || currentUser.email, userEmail: currentUser.email,
-          examTitle: examSettings.title || "Ujian NOVA CBT", score, correct: benar, total: examQuestions.length,
+          examTitle: examSettings.title || "Ujian NOVA CBT", durationMinutes: Number(examSettings.durationMinutes || 30),
+          score, correct: benar, total: examQuestions.length,
           tabSwitches, reviewDetails, status: "Selesai", submittedAt: serverTimestamp()
         });
         await clearLiveHeartbeat(); clearExamSession();
